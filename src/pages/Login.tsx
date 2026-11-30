@@ -1,58 +1,20 @@
 import {openInApp} from"@/lib/inAppBrowser";
 import {useEffect, useState} from'react';
-import {useNavigate, Link} from'react-router-dom';
+import {useNavigate, Link, useSearchParams} from'react-router-dom';
 import {startGuestTrial} from'@/lib/guestTrial';
 import {useAuth} from'@/contexts/AuthContext';
 import {useCountry} from'@/contexts/CountryContext';
 import {supabase} from'@/integrations/supabase/client';
 import {Button} from'@/components/ui/button';
 import {Input} from'@/components/ui/input';
-import {Shield, Star, Key, Loader2, Mail, Lock, UserPlus, LogIn, Eye, EyeOff, Siren, Pill, Music, ShoppingBag, BadgeCheck, Check, X, ArrowDown} from'lucide-react';
+import {Shield, Key, Loader2, Mail, Lock, UserPlus, LogIn, Eye, EyeOff, Siren, Pill, Music} from'lucide-react';
 import mamaeZenLogo from'@/assets/mamae-zen-logo.png';
-import previewGuias from'@/assets/preview-guias.png';
-import previewMusicas from'@/assets/preview-musicas.png';
-import previewGravidez from'@/assets/preview-gravidez.png';
-import previewEmergencia from'@/assets/preview-emergencia.png';
-import previewLojinha from'@/assets/preview-lojinha.png';
-import previewPlayer from'@/assets/preview-player.png';
-import semEmergencia from '@/assets/sem-emergencia.jpg';
-import comEmergencia from '@/assets/com-emergencia.jpg';
-import semRemedio from '@/assets/sem-remedio.jpg';
-import comRemedio from '@/assets/com-remedio.jpg';
 import {toast} from'sonner';
-
-const stories = [
- {tag:'Emergência', semImg:semEmergencia, semAlt:'Mãe perdida na estrada com o bebê chorando', comImg:comEmergencia, comAlt:'Mãe aliviada com a rota do hospital no celular',
-  semText:'Sozinha, perdida e precisando de um médico, sem saber onde encontrar. Pesquisar feito louca até achar uma unidade pode colocar a vida do seu bebê em risco.',
-  comText:'Com 1 clique, sem digitar nada, você vê todos os hospitais mais próximos de onde estiver: praia, interior ou estrada.',
-  semShort:'Pesquisar feito louca, sozinha e perdida.', comShort:'1 toque e o hospital mais perto aparece.',
-  points:['Abre o Uber ou 99 já pronto para chamar o carro','Tem transporte? Abre o mapa com a rota mais próxima e segura','Mostra o telefone de cada hospital e clínica']},
- {tag:'Medicamentos', semImg:semRemedio, semAlt:'Mãe de madrugada confusa entre vários remédios', comImg:comRemedio, comAlt:'Mãe tranquila consultando o manual no celular',
-  semText:'Febre de madrugada e você sem saber qual remédio dar. Um medicamento ou dose errada pode trazer complicações graves para o seu bebê.',
-  comText:'Com o manual de remédios do Mamãe Zen você fica preparada para febre, cólica e outros sintomas.',
-  semShort:'Dose errada de madrugada, sem orientação.', comShort:'Sintoma, remédio e cuidado certo na mão.',
-  points:['Ajuda a perceber o que o bebê está sentindo','Explica o medicamento correto para o bebê e para a mãe','Músicas, sons para dormir e guias, tudo sem anúncios']},
-];
+import welcomeImage from '@/assets/pg-calming.jpg';
 
 import {checkRateLimit} from'@/utils/rateLimiter';
 import HumanCheck from'@/components/HumanCheck';
 import {lovable} from'@/integrations/lovable';
-
-const features = [
- {image: previewGuias, labelPt:'Guias do Bebê', labelEn:'Baby Guides'},
- {image: previewMusicas, labelPt:'Músicas', labelEn:'Music'},
- {image: previewGravidez, labelPt:'Gravidez', labelEn:'Pregnancy'},
- {image: previewEmergencia, labelPt:'Emergência', labelEn:'Emergency'},
- {image: previewLojinha, labelPt:'Lojinha', labelEn:'Shop'},
- {image: previewPlayer, labelPt:'Player', labelEn:'Player'},
-];
-
-const benefits = [
- {icon: Siren, title:'Emergência com 1 clique', text:'Na praia, no interior, na estrada ou perdida: sem digitar nada, o app acha o hospital mais perto e traça a rota pelo Uber, 99 ou seu próprio carro.'},
- {icon: Pill, title:'Manual de medicamentos', text:'Saiba o que fazer com febre, cólica, dores e doenças comuns do bebê e da mãe.'},
- {icon: Music, title:'Músicas e desenhos sem anúncios', text:'Cantigas de roda, músicas e sons de chuva para dormir, tocando até com a tela apagada.'},
- {icon: ShoppingBag, title:'Guia do Autismo, Lojinha e muito mais', text:'Guias práticos, acompanhamento da gravidez, lembretes e especialistas 24h.'},
-];
 
 const normalizeLicenseKey = (key: string) =>
  key.trim().replace(/["'“”‘’`´\s]/g,'').replace(/[^a-zA-Z0-9-]/g,'').toUpperCase().slice(0, 50);
@@ -64,26 +26,20 @@ const Login = () => {
  const {isUSA} = useCountry();
  const navigate = useNavigate();
  const [mode, setMode] = useState<AuthMode>('login');
- const [tab, setTab] = useState(0);
+ const [params] = useSearchParams();
+ const [showAuth, setShowAuth] = useState(params.has('access'));
+ useEffect(() => { if (params.has('access')) { setShowAuth(true); setMode(params.get('access') === 'license' ? 'license' : 'login'); } }, [params]);
  const [email, setEmail] = useState('');
  const [password, setPassword] = useState('');
  const [confirmPassword, setConfirmPassword] = useState('');
  const [showPassword, setShowPassword] = useState(false);
  const [isSubmitting, setIsSubmitting] = useState(false);
  const [licenseKey, setLicenseKey] = useState('');
- const [activeSlide, setActiveSlide] = useState(0);
  const [humanVerified, setHumanVerified] = useState(false);
 
  useEffect(() => {
  if (!loading && user) navigate('/', {replace: true});
 }, [user, loading, navigate]);
-
- useEffect(() => {
- const interval = setInterval(() => {
- setActiveSlide(prev => (prev + 1) % features.length);
-}, 3000);
- return () => clearInterval(interval);
-}, []);
 
  const handleSignUp = async () => {
  const {allowed, retryAfterMs} = checkRateLimit('login');
@@ -128,7 +84,7 @@ const Login = () => {
 } else {
  toast.success(
  isUSA
-?'Account created! Check your email to confirm your MamãeZen account.':'Conta criada! Verifique seu e-mail para confirmar sua conta MamãeZen.',
+?'Account created! Check your email to confirm your Mamãe Zen account.':'Conta criada! Verifique seu e-mail para confirmar sua conta Mamãe Zen.',
  {duration: 8000}
 );
  setMode('login');
@@ -268,76 +224,38 @@ const Login = () => {
 }
 
  return (
- <div className="min-h-screen bg-gradient-to-br from-[hsl(var(--bg-gradient-start))] via-[hsl(var(--bg-gradient-middle))] to-[hsl(var(--bg-gradient-end))] flex flex-col relative overflow-hidden">
- 
- {/* Animated background elements */}
- <div className="absolute inset-0 overflow-hidden pointer-events-none">
- <div className="absolute w-[600px] h-[600px] rounded-full bg-primary/15 blur-[120px] -top-48 -right-48 animate-pulse"/>
- <div className="absolute w-[500px] h-[500px] rounded-full bg-secondary/12 blur-[100px] -bottom-32 -left-32 animate-pulse"style={{animationDelay:'1s'}} />
- <div className="absolute w-[400px] h-[400px] rounded-full bg-primary/10 blur-[90px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse"style={{animationDelay:'2s'}} />
+ <div className="healthtech min-h-screen bg-background text-foreground">
+ <div className="mx-auto w-full max-w-lg px-6 pb-8">
+ <header className="pt-6">
+ <div className="flex items-center gap-3 mb-5">
+ <img src={mamaeZenLogo} alt="" className="w-10 h-10 rounded-lg object-cover"/>
+ <div><p className="font-semibold text-lg">Mamãe Zen</p><p className="text-xs text-muted-foreground">Cuidado que acompanha você</p></div>
  </div>
-
- {/* Main content */}
- <div className="flex-1 flex flex-col items-center justify-center px-5 py-8 relative z-10">
- 
- {/* Hero */}
- <header className="w-full max-w-sm flex flex-col items-center text-center mb-7">
- <div className="relative mb-5">
- <div className="absolute -inset-3 rounded-[2rem] bg-primary/25 blur-2xl"/>
- <img src={mamaeZenLogo} alt="Mamãe Zen" className="relative w-[72px] h-[72px] rounded-[1.4rem] object-cover ring-1 ring-primary/50"/>
+ <div className="relative overflow-hidden aspect-[16/10] -mx-6">
+ <img src={welcomeImage} alt="Mãe acolhendo seu bebê adormecido" className="w-full h-full object-cover" fetchPriority="high"/>
+ <div className="absolute inset-0 healthtech-photo-fade"/>
  </div>
- <p className="text-[10px] font-semibold tracking-[0.22em] uppercase text-muted-foreground mb-3">Proteção materna • 100% gratuito</p>
- <h1 className="text-[28px] leading-[1.15] font-extrabold tracking-tight text-foreground">
- Na hora do aperto,<br/><span className="text-primary">você não fica perdida.</span>
- </h1>
- <p className="mt-3 text-sm text-muted-foreground leading-relaxed max-w-[300px]">Emergência, remédios e sono do bebê resolvidos em um só app.</p>
- <button type="button" onClick={()=>{startGuestTrial(); navigate('/');}} className="mt-5 w-full h-12 rounded-xl border border-primary/60 bg-primary/10 text-primary font-bold text-sm">Testar 30 minutos grátis, sem cadastro</button>
- <p className="mt-2 text-[11px] text-muted-foreground">Ainda com dúvida? Experimente todas as funções antes de qualquer pagamento.</p>
+ <div className="relative -mt-3">
+ <p className="text-xs font-medium text-primary mb-3">Para os pequenos e grandes momentos</p>
+ <h1 className="text-[30px] leading-[1.2] font-semibold">{isUSA ? 'Care, calm and guidance for every stage of your baby’s life.' : 'Cuidado, calma e orientação segura para cada fase do seu bebê.'}</h1>
+ <p className="mt-4 text-sm leading-6 text-muted-foreground">{isUSA ? 'Find nearby hospitals in one tap, explore medication information and soothe your baby with sleep sounds.' : 'Encontre hospitais próximos em um toque, consulte informações sobre medicamentos e acalme o sono do seu bebê com sons sem anúncios.'}</p>
+ <Button onClick={()=>{startGuestTrial(); navigate('/');}} className="mt-6 w-full min-h-12 h-auto py-3 text-base font-semibold">{isUSA ? 'Start for Free' : 'Começar Gratuitamente'}</Button>
+ <p className="mt-3 text-center text-xs text-muted-foreground">{isUSA ? '30 minutes of full access · No account or card required' : '30 minutos de acesso completo · Sem cadastro ou cartão'}</p>
+ <Button variant="link" className="w-full mt-1 text-sm text-foreground whitespace-normal" onClick={()=>{setShowAuth(true); setMode('login'); setTimeout(()=>document.getElementById('account-access')?.scrollIntoView({behavior:'smooth', block:'start'}),0);}}>{isUSA ? 'Already subscribed — Sign in' : 'Já tenho uma assinatura — Entrar'}</Button>
+ </div>
  </header>
-
- {/* Seletor nativo */}
- <section className="w-full max-w-sm mb-8">
- <div role="tablist" className="grid grid-cols-2 p-1 rounded-full bg-card/60 border border-border/30 mb-4">
- {stories.map((st, i) => (
- <button key={st.tag} role="tab" aria-selected={tab===i} onClick={()=>setTab(i)}
- className={`py-2 rounded-full text-xs font-semibold transition-colors ${tab===i ? 'bg-primary text-primary-foreground' : 'text-muted-foreground'}`}>{st.tag}</button>
- ))}
- </div>
- {(() => { const st = stories[tab]; return (
- <article key={st.tag} className="rounded-3xl overflow-hidden border border-border/30 bg-card/50 backdrop-blur-xl animate-fade-in">
- <div className="relative">
- <img src={st.comImg} alt={st.comAlt} width={1024} height={768} className="w-full aspect-[16/10] object-cover"/>
- <div className="absolute inset-0 bg-gradient-to-t from-card via-card/10 to-transparent"/>
- </div>
- <div className="p-5 -mt-6 relative space-y-4">
- <div className="grid grid-cols-2 gap-px rounded-2xl overflow-hidden bg-border/30">
- <div className="bg-background/80 p-3">
- <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5"><X className="w-3 h-3"/>Sem o app</p>
- <p className="text-[11px] leading-snug text-muted-foreground">{st.semShort}</p>
- </div>
- <div className="bg-primary/10 p-3">
- <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-primary mb-1.5"><Check className="w-3 h-3"/>Com Mamãe Zen</p>
- <p className="text-[11px] leading-snug text-foreground">{st.comShort}</p>
- </div>
- </div>
- <ul className="space-y-2">
- {st.points.map(pt => (
- <li key={pt} className="flex gap-2.5 text-[13px] text-foreground/90"><Check className="w-4 h-4 text-primary shrink-0 mt-0.5"/>{pt}</li>
- ))}
- </ul>
- </div>
- </article>
- ); })()}
- <div className="mt-5 flex items-center justify-center gap-4 text-[11px] text-muted-foreground">
- {['Sem anúncios','Sem cartão','Acesso imediato'].map(t => (
- <span key={t} className="flex items-center gap-1"><Check className="w-3 h-3 text-primary"/>{t}</span>
- ))}
- </div>
+ <section className="mt-7 border-t border-border pt-6" aria-label="Recursos do Mamãe Zen">
+ {[
+ {icon:Siren, title:'Hospitais por perto', text:'Localização, telefones e rotas para chegar até uma unidade.'},
+ {icon:Pill, title:'Informação para cuidar melhor', text:'Guias de sintomas e medicamentos para apoiar suas dúvidas.'},
+ {icon:Music, title:'Mais calma na hora do sono', text:'Cantigas e sons para acompanhar a rotina do seu bebê.'},
+ ].map(({icon:Icon,title,text})=><div key={title} className="flex gap-4 py-3"><Icon className="w-5 h-5 mt-1 shrink-0 text-primary"/><div><h2 className="text-sm font-semibold">{title}</h2><p className="mt-1 text-sm leading-5 text-muted-foreground">{text}</p></div></div>)}
+ <p className="text-xs leading-5 text-muted-foreground mt-4">Informações educativas. O Mamãe Zen não substitui avaliação, diagnóstico ou prescrição médica.</p>
  </section>
-
+ {showAuth && <section id="account-access" className="pt-8 scroll-mt-5">
  {/* Auth card */}
  <div className="w-full max-w-sm">
- <div className="relative p-8 rounded-2xl bg-card/60 backdrop-blur-xl border border-primary/30 space-y-5 shadow-[0_0_60px_-10px_hsl(var(--primary)/0.5),inset_0_1px_0_hsl(var(--primary)/0.1)]">
+ <div className="space-y-5">
  
  {/* Card header */}
  <div className="flex flex-col items-center gap-3">
@@ -359,30 +277,30 @@ const Login = () => {
 
  {/* Mode tabs */}
  <div className="flex gap-1 p-1 rounded-xl bg-muted/30 border border-border/20">
- <button
+ <Button
  onClick={() => setMode('login')}
  className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
  mode ==='login'?'bg-primary text-primary-foreground shadow-md':'text-muted-foreground hover:text-foreground'}`}
  >
  <LogIn className="w-3.5 h-3.5"/>
  {isUSA?'Login':'Entrar'}
- </button>
- <button
+ </Button>
+ <Button
  onClick={() => setMode('signup')}
  className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
  mode ==='signup'?'bg-primary text-primary-foreground shadow-md':'text-muted-foreground hover:text-foreground'}`}
  >
  <UserPlus className="w-3.5 h-3.5"/>
  {isUSA?'Sign Up':'Criar Conta'}
- </button>
- <button
+ </Button>
+ <Button
  onClick={() => setMode('license')}
  className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all flex items-center justify-center gap-1.5 ${
  mode ==='license'?'bg-primary text-primary-foreground shadow-md':'text-muted-foreground hover:text-foreground'}`}
  >
  <Key className="w-3.5 h-3.5"/>
  {isUSA?'Key':'Chave'}
- </button>
+ </Button>
  </div>
 
           {/* Login / Signup form */}
@@ -431,11 +349,11 @@ const Login = () => {
  value={password}
  onChange={e => setPassword(e.target.value)}
  className="h-13 rounded-xl bg-muted/20 border-border/40 pl-12 pr-12 text-sm focus:border-primary/50"/>
- <button
+ <Button
  type="button"onClick={() => setShowPassword(!showPassword)}
  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors">
  {showPassword? <EyeOff className="w-4 h-4"/>: <Eye className="w-4 h-4"/>}
- </button>
+ </Button>
  </div>
  {mode ==='signup'&& (
  <p className="text-[11px] text-muted-foreground/80 leading-relaxed px-1">
@@ -474,23 +392,23 @@ const Login = () => {
 
  {mode ==='login'&& (
  <div className="flex items-center justify-between gap-2 px-1 text-[11px]">
- <button
+ <Button
  type="button"onClick={handleForgotPassword}
  className="text-primary hover:text-primary/80 font-medium underline-offset-2 hover:underline">
  {isUSA?'Forgot password?':'Esqueci minha senha'}
- </button>
- <button
+ </Button>
+ <Button
  type="button"onClick={handleResendConfirmation}
  className="text-muted-foreground hover:text-foreground font-medium underline-offset-2 hover:underline">
  {isUSA?'Resend confirmation':'Reenviar confirmação'}
- </button>
+ </Button>
  </div>
 )}
 
  {mode ==='signup'&& (
  <p className="text-center text-[11px] text-muted-foreground/70 leading-relaxed">
  {isUSA 
-?'You will receive a confirmation email to activate your MamãeZen account':'Você receberá um e-mail para confirmar sua conta MamãeZen'}
+?'You will receive a confirmation email to activate your Mamãe Zen account':'Você receberá um e-mail para confirmar sua conta Mamãe Zen'}
  </p>
 )}
  </div>
@@ -550,6 +468,7 @@ const Login = () => {
  </div>
  </div>
  </div>
+ </section>}
  </div>
 
  {/* Footer */}

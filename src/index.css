@@ -132,3 +132,22 @@ All colors MUST be HSL.
 }
 
 
+
+/* Restrained acquisition theme: internal app tokens remain untouched. */
+.healthtech {
+  --background: 0 0% 3%;
+  --foreground: 0 0% 96%;
+  --card: 0 0% 7%;
+  --muted: 0 0% 12%;
+  --muted-foreground: 0 0% 68%;
+  --border: 0 0% 18%;
+  --input: 0 0% 18%;
+  --primary: 330 82% 56%;
+  --accent: 0 0% 15%;
+  --accent-foreground: 0 0% 96%;
+  letter-spacing: 0;
+}
+.healthtech-photo-fade {
+  background: linear-gradient(to bottom, transparent 65%, hsl(var(--background)) 100%);
+}
+.healthtech button { letter-spacing: 0; }
