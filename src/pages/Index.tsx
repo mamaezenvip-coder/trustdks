@@ -26,6 +26,8 @@ const PregnancyTracker = lazy(() => import('@/components/PregnancyTracker').then
 const ProductShowcase = lazy(() => import('@/components/ProductShowcase'));
 import TrialBanner from'@/components/TrialBanner';
 import GuestGate from'@/components/GuestGate';
+import GuestWelcome from'@/components/GuestWelcome';
+import FirstCareGuide from'@/components/FirstCareGuide';
 import FeatureRing, {type RingItem} from'@/components/FeatureRing';
 import {Tabs, TabsContent} from'@/components/ui/tabs';
 
@@ -49,6 +51,7 @@ const Index = () => {
  const [showNameDialog, setShowNameDialog] = useState<boolean>(false);
  const [showLicenseDialog, setShowLicenseDialog] = useState(false);
  const [activeTab, setActiveTab] = useState('guides');
+ const [guestWelcomeOpen, setGuestWelcomeOpen] = useState(!user);
 
 
  useEffect(() => {
@@ -174,9 +177,10 @@ const Index = () => {
  <AntiInspect />
  <LicenseActivation open={showLicenseDialog} onOpenChange={setShowLicenseDialog} />
  {user ? <TrialBanner /> : <GuestGate />}
+ {!user && <GuestWelcome onSelect={setActiveTab} onOpenChange={setGuestWelcomeOpen} />}
 
  {/* Name Dialog */}
- <Dialog open={showNameDialog} onOpenChange={setShowNameDialog}>
+ <Dialog open={showNameDialog && !guestWelcomeOpen} onOpenChange={setShowNameDialog}>
  <DialogContent className="sm:max-w-md bg-card border-border">
  <DialogHeader>
  <DialogTitle className="text-2xl text-center text-foreground">
@@ -301,7 +305,7 @@ const Index = () => {
 
  <div className="mt-4">
  <Suspense fallback={<div className="flex items-center justify-center py-16"><div className="w-10 h-10 rounded-full border-4 border-primary/30 border-t-primary animate-spin" /></div>}>
- <TabsContent value="guides"className="mt-0 animate-fade-in"><PracticalGuides /></TabsContent>
+ <TabsContent value="guides"className="mt-0 animate-fade-in"><FirstCareGuide /><PracticalGuides /></TabsContent>
   <TabsContent value="sounds" className="mt-0 animate-fade-in">{wrapWithLock('sounds', <MusicPlayer />)}</TabsContent>
  <TabsContent value="medicine"className="mt-0 animate-fade-in"><MedicineGuide /></TabsContent>
  <TabsContent value="emergency"className="mt-0 animate-fade-in">{wrapWithLock('emergency', <EmergencyMap />)}</TabsContent>

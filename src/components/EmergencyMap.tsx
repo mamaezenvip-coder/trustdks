@@ -6,6 +6,7 @@ import {toast} from"sonner";
 import {Badge} from"@/components/ui/badge";
 import {useCountry} from"@/contexts/CountryContext";
 import RouteMapDialog from"@/components/RouteMapDialog";
+import HospitalMedia from"@/components/HospitalMedia";
 
 interface Location {
  lat: number;
@@ -21,6 +22,7 @@ interface Emergency {
  lat?: number;
  lng?: number;
  isPublic?: boolean;
+ wikipedia?: string;
 }
 
  const EmergencyMap = () => {
@@ -103,6 +105,7 @@ interface Emergency {
     lat: pLat, lng: pLng,
     distance: calculateDistance(lat, lng, pLat, pLng),
     isPublic: /upa|ubs|posto|municipal|estadual|sus|regional/.test(lower) || tags["healthcare:funding"] === "public" || undefined,
+    wikipedia: typeof tags.wikipedia === 'string' ? tags.wikipedia : undefined,
    });
   });
  });
@@ -296,6 +299,11 @@ interface Emergency {
     onOpenChange={(open) => { if (!open) setSelectedDestination(null); }}
   />
   <div className="space-y-4">
+  <div className="flex flex-wrap items-center gap-2 border-b border-primary/25 pb-4">
+    <p className="w-full text-xs text-muted-foreground mb-1">{isUSA ? 'Immediate danger? Call emergency services first.' : 'Risco imediato? Ligue para o socorro antes de buscar uma rota.'}</p>
+    <Button asChild variant="outline" className="flex-1 min-h-11 border-primary/40"><a href={isUSA ? 'tel:911' : 'tel:192'}><Phone className="w-4 h-4"/>{isUSA ? 'Emergency · 911' : 'SAMU · 192'}</a></Button>
+    {!isUSA && <Button asChild variant="outline" className="flex-1 min-h-11 border-primary/40"><a href="tel:193"><Phone className="w-4 h-4"/>Bombeiros · 193</a></Button>}
+  </div>
   <Card className="bg-card border-2 border-primary/30">
  <CardHeader className="pb-3">
  <div className="flex items-center gap-2">
@@ -440,6 +448,7 @@ interface Emergency {
  </div>
  
  <p className="text-xs text-muted-foreground">{place.address}</p>
+ <HospitalMedia place={place} />
  
  <div className="flex gap-2">
  <Button 
