@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import PixCheckout from '@/components/PixCheckout';
+import type { PixPlan } from '@/lib/pix';
 import { useNavigate } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { Clock, Check, ArrowRight, LockKeyhole } from 'lucide-react';
@@ -12,6 +14,8 @@ const pay = (url: string) => openInApp(url, 'Pagamento Mamãe Zen');
 
 export const PlanOffer = () => {
   const navigate = useNavigate();
+  const [pix, setPix] = useState<PixPlan | null>(null);
+  if (pix) return <PixCheckout plan={pix} onClose={() => setPix(null)} />;
   return createPortal(
     <div className="healthtech fixed inset-0 z-[100] bg-background overflow-y-auto">
       <main className="mx-auto w-full max-w-lg px-6 pt-6 pb-8">
@@ -37,11 +41,13 @@ export const PlanOffer = () => {
             <p className="text-[36px] leading-tight font-semibold mt-4">R$ 29,90 <span className="text-sm font-normal text-muted-foreground">/ ano</span></p>
             <p className="text-xs text-muted-foreground mt-2">Equivale a R$ 2,49/mês · 360 dias de acesso</p>
             <p className="text-sm text-primary mt-2">Menos de R$ 0,09 por dia</p>
-            <Button className="w-full mt-5 h-auto min-h-12 py-3 whitespace-normal font-semibold" onClick={()=>pay(PLAN_YEARLY_URL)}>Ativar Acesso Anual Completo <ArrowRight/></Button>
+            <Button className="w-full mt-5 h-auto min-h-12 py-3 whitespace-normal font-semibold" onClick={()=>setPix('anual')}>Ativar Acesso Anual com Pix <ArrowRight/></Button>
+            <Button variant="link" className="w-full mt-1 text-xs text-muted-foreground" onClick={()=>pay(PLAN_YEARLY_URL)}>Pagar com cartão</Button>
           </article>
           <article className="rounded-lg border border-border p-5 mt-3">
             <div className="flex justify-between items-baseline gap-3"><h2 className="text-sm font-semibold">Plano Mensal</h2><p className="text-xl font-semibold">R$ 9,90 <span className="text-xs text-muted-foreground font-normal">/ mês</span></p></div>
-            <Button variant="outline" className="w-full mt-4 min-h-11" onClick={()=>pay(PLAN_MONTHLY_URL)}>Assinar Plano Mensal</Button>
+            <Button variant="outline" className="w-full mt-4 min-h-11" onClick={()=>setPix('mensal')}>Assinar Plano Mensal com Pix</Button>
+            <Button variant="link" className="w-full mt-1 text-xs text-muted-foreground" onClick={()=>pay(PLAN_MONTHLY_URL)}>Pagar com cartão</Button>
           </article>
         </section>
         <section className="mt-7" aria-label="Recursos incluídos">
@@ -51,7 +57,7 @@ export const PlanOffer = () => {
           </ul>
         </section>
         <footer className="mt-7 pt-5 border-t border-border">
-          <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="w-3.5 h-3.5"/>Pagamento realizado na Cakto</p>
+          <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="w-3.5 h-3.5"/>Pix direto ou cartão via Cakto</p>
           <Button variant="link" className="w-full h-auto py-4 whitespace-normal text-sm text-foreground" onClick={()=>navigate('/login?access=license')}>Já possui uma chave? Ativar acesso</Button>
           <Button variant="ghost" className="w-full text-sm text-muted-foreground" onClick={()=>navigate('/login?access=login')}>Criar cadastro ou entrar</Button>
           <p className="text-xs leading-5 text-muted-foreground text-center mt-4">Confira as condições de pagamento no checkout. A licença é vinculada à sua conta.</p>

@@ -12,6 +12,8 @@ import AdminSupport from'@/components/admin/AdminSupport';
 import AdminLicenseKeys from'@/components/admin/AdminLicenseKeys';
 import AdminMedia from'@/components/admin/AdminMedia';
 import AdminClients from'@/components/admin/AdminClients';
+import AdminPixOrders from'@/components/admin/AdminPixOrders';
+import {QrCode} from'lucide-react';
 
 
 const Admin = () => {
@@ -51,12 +53,13 @@ const Admin = () => {
  </div>
 
  <Tabs defaultValue="dashboard">
- <TabsList className="grid w-full grid-cols-6 bg-card/60 border border-primary/30 rounded-xl backdrop-blur-sm shadow-[0_0_20px_-8px_hsl(var(--primary)/0.55)]">
+ <TabsList className="grid w-full grid-cols-7 bg-card/60 border border-primary/30 rounded-xl backdrop-blur-sm shadow-[0_0_20px_-8px_hsl(var(--primary)/0.55)]">
  {[
   {v:'dashboard', Icon: LayoutDashboard, label:'Painel'},
   {v:'clients', Icon: UserCog, label:'Clientes'},
   {v:'users', Icon: Users, label:'Usuários'},
   {v:'support', Icon: MessageSquare, label:'Suporte'},
+  {v:'pix', Icon: QrCode, label:'Pix'},
   {v:'keys', Icon: Key, label:'Chaves'},
   {v:'media', Icon: Music, label:'Mídia'},
  ].map(({v, Icon, label}) => (
@@ -85,6 +88,10 @@ const Admin = () => {
 
  <TabsContent value="support"className="mt-4">
  <AdminSupport />
+ </TabsContent>
+
+ <TabsContent value="pix"className="mt-4">
+ <AdminPixOrders />
  </TabsContent>
 
  <TabsContent value="keys"className="mt-4">

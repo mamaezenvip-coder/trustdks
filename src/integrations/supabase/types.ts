@@ -20,21 +20,22 @@ export type Database = {
           key: string
           updated_at: string
           updated_by: string | null
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           created_at?: string
           key?: string
           updated_at?: string
           updated_by?: string | null
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -51,6 +52,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string
           device_id?: string | null
@@ -93,6 +95,7 @@ export type Database = {
           is_used: boolean
           key: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_days?: number
@@ -124,6 +127,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           audio_path: string
           category?: string
@@ -154,6 +158,60 @@ export type Database = {
         }
         Relationships: []
       }
+      pix_orders: {
+        Row: {
+          amount: number
+          created_at: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string | null
+          id: string
+          license_key: string | null
+          license_key_id: string | null
+          plan: string
+          receipt_path: string
+          reviewed_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          customer_email: string
+          customer_name: string
+          customer_phone?: string | null
+          id?: string
+          license_key?: string | null
+          license_key_id?: string | null
+          plan: string
+          receipt_path: string
+          reviewed_at?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          customer_phone?: string | null
+          id?: string
+          license_key?: string | null
+          license_key_id?: string | null
+          plan?: string
+          receipt_path?: string
+          reviewed_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pix_orders_license_key_id_fkey"
+            columns: ["license_key_id"]
+            isOneToOne: false
+            referencedRelation: "license_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -163,6 +221,7 @@ export type Database = {
           id: string
           last_seen_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -189,6 +248,7 @@ export type Database = {
           sender_id: string
           ticket_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -222,6 +282,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -247,6 +308,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -270,6 +332,7 @@ export type Database = {
         Args: { p_device_id?: string; p_key: string }
         Returns: Json
       }
+      admin_approve_pix_order: { Args: { p_order_id: string }; Returns: Json }
       admin_renew_client: {
         Args: { p_days?: number; p_user_id: string }
         Returns: Json
@@ -278,7 +341,10 @@ export type Database = {
         Args: { p_status: string; p_user_id: string }
         Returns: Json
       }
-      ensure_admin_role: { Args: never; Returns: undefined }
+      ensure_admin_role: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -287,7 +353,10 @@ export type Database = {
         Returns: boolean
       }
       normalize_license_key: { Args: { p_key: string }; Returns: string }
-      sync_current_user_profile: { Args: never; Returns: Json }
+      sync_current_user_profile: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"
