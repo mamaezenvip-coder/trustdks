@@ -1,4 +1,10 @@
 # Internal experience improvements
+## Payment checkout
+- [x] Collect customer contact before generating the Pix QR, animate generation and remove recipient details from checkout.
+- [x] Update Pix merchant city to São Luís and verify contact, QR, copy and attachment on mobile and desktop (no real payment submitted).
+- [ ] Configure personalized approval emails — user has no owned sender domain yet; keep existing manual delivery until configured.
+
+## Previous experience tasks (outside the current checkout request)
 - [ ] Add dismissible guest welcome with shortcuts, without changing the feature ring or trial.
 - [ ] Add educational choking/fever guidance with reliable sources.
 - [ ] Improve emergency presentation and provide hospital photo/information access without changing search or routes.

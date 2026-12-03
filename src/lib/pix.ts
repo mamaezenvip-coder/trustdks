@@ -1,9 +1,27 @@
+import { z } from 'zod';
+
 // Pix estático (BR Code / EMVCo do Banco Central) — sem API de banco.
 export const PIX_KEY = 'julialeticiabarondks@gmail.com';
 export const PIX_HOLDER = 'Julia Letícia Baron dos Santos';
 export const PIX_BANK = 'Nubank';
 const MERCHANT_NAME = 'JULIA LETICIA BARON';
-const MERCHANT_CITY = 'BRASIL';
+const MERCHANT_CITY = 'SAO LUIS';
+
+export const pixCustomerSchema = z.object({
+  name: z.string().trim().min(2, 'Informe seu nome completo').max(120),
+  email: z.string().trim().email('Informe um e-mail válido').max(200),
+  phone: z.string().transform(value => value.replace(/\D/g, '')).refine(
+    value => /^\d{10,11}$/.test(value), 'Informe seu WhatsApp com DDD',
+  ),
+});
+
+export const formatPixPhone = (value: string) => {
+  const digits = value.replace(/\D/g, '').slice(0, 11);
+  if (digits.length <= 2) return digits;
+  const local = digits.slice(2);
+  const split = local.length > 8 ? 5 : 4;
+  return `(${digits.slice(0, 2)}) ${local.slice(0, split)}${local.length > split ? `-${local.slice(split)}` : ''}`;
+};
 
 export const PIX_PLANS = {
   anual: { label: 'Plano Anual', amount: 29.9, days: 360 },

@@ -151,3 +151,24 @@ All colors MUST be HSL.
   background: linear-gradient(to bottom, transparent 65%, hsl(var(--background)) 100%);
 }
 .healthtech button { letter-spacing: 0; }
+
+.healthtech {
+  --pix-qr-background: 0 0% 100%;
+  --pix-qr-foreground: 0 0% 0%;
+}
+.healthtech .pix-qr-surface { background: hsl(var(--pix-qr-background)); }
+.healthtech .pix-generation-grid {
+  background-image: linear-gradient(hsl(var(--border)) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border)) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.healthtech .pix-generation-scan {
+  animation: pix-scan 1.4s ease-in-out infinite alternate;
+}
+@keyframes pix-scan {
+  from { transform: translateY(-64px); }
+  to { transform: translateY(64px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .healthtech .pix-generation-scan { animation: none; }
+}
