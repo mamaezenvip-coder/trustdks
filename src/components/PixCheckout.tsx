@@ -78,8 +78,11 @@ const PixCheckout = ({ plan, onClose }: { plan: PixPlan; onClose: () => void }) 
     if (!file) return toast.error('Anexe o comprovante do Pix');
     setSending(true);
     try {
-      const ext = (file.name.split('.').pop() || 'jpg').replace(/[^a-z0-9]/gi, '').slice(0, 5);
-      const path = `${crypto.randomUUID()}.${ext}`;
+      const rawExt = (file.name.split('.').pop() || '').toLowerCase();
+      const ext = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'pdf'].includes(rawExt) ? rawExt : (file.type === 'application/pdf' ? 'pdf' : 'jpg');
+      const { data: sess } = await supabase.auth.getSession();
+      const folder = sess.session?.user.id ?? 'guest';
+      const path = `${folder}/${crypto.randomUUID()}.${ext}`;
       const up = await supabase.storage.from('pix-receipts').upload(path, file, { contentType: file.type });
       if (up.error) throw new Error('Não foi possível enviar o comprovante. Tente novamente.');
       const { error: orderError } = await supabase.from('pix_orders').insert({
