@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_devices: {
+        Row: {
+          device_id: string
+          first_seen_at: string
+          id: string
+          label: string | null
+          last_seen_at: string
+          trusted: boolean
+          user_agent: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          device_id: string
+          first_seen_at?: string
+          id?: string
+          label?: string | null
+          last_seen_at?: string
+          trusted?: boolean
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          device_id?: string
+          first_seen_at?: string
+          id?: string
+          label?: string | null
+          last_seen_at?: string
+          trusted?: boolean
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       app_settings: {
         Row: {
           created_at: string
@@ -36,6 +70,31 @@ export type Database = {
           updated_at?: string
           updated_by?: string | null
           value?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      funnel_events: {
+        Row: {
+          created_at: string
+          device: string | null
+          id: string
+          step: string
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device?: string | null
+          id?: string
+          step: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          device?: string | null
+          id?: string
+          step?: string
+          visitor_id?: string
         }
         Relationships: []
       }

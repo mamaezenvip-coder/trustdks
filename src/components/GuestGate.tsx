@@ -1,3 +1,4 @@
+import { trackStep } from '@/lib/funnel';
 import { useEffect, useState } from 'react';
 import PixCheckout from '@/components/PixCheckout';
 import type { PixPlan } from '@/lib/pix';
@@ -73,6 +74,7 @@ const GuestGate = () => {
     const t = setInterval(() => setLeft(guestRemainingMs(getGuestStart())), 1000);
     return () => clearInterval(t);
   }, []);
+  useEffect(() => { if (left <= 0) trackStep('offer'); }, [left <= 0]);
   if (left <= 0) return <PlanOffer />;
   const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
   return (

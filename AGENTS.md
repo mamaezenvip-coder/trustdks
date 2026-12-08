@@ -7,3 +7,5 @@
 - Load optional hospital photos only on demand from the exact Wikipedia reference in the facility data; media failures must never block location search or routes, and satellite imagery must not be labeled live.
 - Pix orders: price checks live in the `pix_orders` insert policy and keys are issued only by `admin_approve_pix_order`; never let clients set status or keys, so receipts cannot self-approve.
 - Pix checkout validates customer contact before locally generating the static BR Code; generation animation must not imply bank confirmation, and receipt submission preserves manual admin approval.
+- Funnel tracking logs only an anonymous random visitor id and device model to `funnel_events` (insert-only for clients, admin-only reads); never store names, phones or location there.
+- Admin device list (`admin_devices`) is a visibility alert, not the access control; `/admin` access stays enforced by the admin role and RLS.

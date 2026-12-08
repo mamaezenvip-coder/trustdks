@@ -13,7 +13,9 @@ import AdminLicenseKeys from'@/components/admin/AdminLicenseKeys';
 import AdminMedia from'@/components/admin/AdminMedia';
 import AdminClients from'@/components/admin/AdminClients';
 import AdminPixOrders from'@/components/admin/AdminPixOrders';
-import {QrCode} from'lucide-react';
+import {QrCode, Route as RouteIcon} from'lucide-react';
+import AdminFunnelRoad from'@/components/admin/AdminFunnelRoad';
+import AdminDeviceGuard from'@/components/admin/AdminDeviceGuard';
 
 
 const Admin = () => {
@@ -52,10 +54,13 @@ const Admin = () => {
  </Badge>
  </div>
 
+ <AdminDeviceGuard />
+
  <Tabs defaultValue="dashboard">
- <TabsList className="grid w-full grid-cols-7 bg-card/60 border border-primary/30 rounded-xl backdrop-blur-sm shadow-[0_0_20px_-8px_hsl(var(--primary)/0.55)]">
+ <TabsList className="grid w-full grid-cols-4 sm:grid-cols-8 h-auto gap-1 bg-card/60 border border-primary/30 rounded-xl backdrop-blur-sm shadow-[0_0_20px_-8px_hsl(var(--primary)/0.55)]">
  {[
   {v:'dashboard', Icon: LayoutDashboard, label:'Painel'},
+  {v:'road', Icon: RouteIcon, label:'Estrada'},
   {v:'clients', Icon: UserCog, label:'Clientes'},
   {v:'users', Icon: Users, label:'Usuários'},
   {v:'support', Icon: MessageSquare, label:'Suporte'},
@@ -75,6 +80,10 @@ const Admin = () => {
 
  <TabsContent value="dashboard"className="mt-4">
  <AdminDashboard />
+ </TabsContent>
+
+ <TabsContent value="road"className="mt-4">
+ <AdminFunnelRoad />
  </TabsContent>
 
  <TabsContent value="clients"className="mt-4">

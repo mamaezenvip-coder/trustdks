@@ -1,3 +1,4 @@
+import { trackStep } from '@/lib/funnel';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import QRCode from 'qrcode';
@@ -53,6 +54,7 @@ const PixCheckout = ({ plan, onClose }: { plan: PixPlan; onClose: () => void }) 
     if (!parsed.success) { setError(parsed.error.issues[0].message); return; }
     setError('');
     setStep('generating');
+    trackStep('pix');
   };
 
   const copy = async () => {

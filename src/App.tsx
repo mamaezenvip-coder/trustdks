@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { trackStep } from '@/lib/funnel';
 import {Toaster} from"@/components/ui/toaster";
 import InAppBrowser from"@/components/InAppBrowser";
 import {Toaster as Sonner} from"@/components/ui/sonner";
@@ -32,6 +34,7 @@ const ProtectedRoute = ({children}: {children: React.ReactNode}) => {
 
 const AppContent = () => {
  useCacheCleanup();
+ useEffect(() => { if (!location.pathname.startsWith('/admin')) trackStep('arrived'); }, []);
  const {user} = useAuth();
  
  return (

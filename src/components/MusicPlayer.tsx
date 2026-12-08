@@ -1,3 +1,4 @@
+import { trackStep } from '@/lib/funnel';
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -193,6 +194,7 @@ const MusicPlayer = () => {
       return;
     }
     setIsSearching(true);
+    trackStep('music');
     try {
       const { data, error } = await supabase.functions.invoke('youtube-search', {
         body: { query: searchQuery },
