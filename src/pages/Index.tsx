@@ -331,11 +331,11 @@ const Index = () => {
  <p className="text-xs font-semibold text-foreground/80">© {new Date().getFullYear()} Mamãe Zen Premium</p>
  <p className="text-[10px] text-muted-foreground/70">
  {isUSA?'All rights reserved to':'Todos os direitos reservados a'}{''}
- <span className="text-primary font-semibold">Hemerson Deckson</span>
+ <span className="text-primary font-semibold">Julia Letícia Baron</span>
  </p>
   <p className="text-[10px] text-muted-foreground/70">
   {isUSA?'Developed by':'Desenvolvido por'}{' '}
-  <span className="text-primary font-semibold">Hemerson Deckson</span>
+  <span className="text-primary font-semibold">Julia Letícia Baron</span>
   </p>
  <Link to="/privacy">
  <Button variant="link"size="sm"className="text-[10px] h-auto p-0 text-primary hover:text-primary/80">

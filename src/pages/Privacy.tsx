@@ -236,11 +236,11 @@ const Privacy = () => {
             <p className="text-sm font-semibold">© {new Date().getFullYear()} Mamãe Zen Premium</p>
             <p className="text-xs text-muted-foreground">
               {isUSA ? "All rights reserved to" : "Todos os direitos reservados a"}{" "}
-              <strong className="text-primary">Hemerson Deckson</strong>
+              <strong className="text-primary">Julia Letícia Baron</strong>
             </p>
             <p className="text-xs text-muted-foreground">
               {isUSA ? "Developed by" : "Desenvolvido por"}{" "}
-              <strong className="text-primary">Hemerson Deckson</strong>
+              <strong className="text-primary">Julia Letícia Baron</strong>
             </p>
           </CardContent>
         </Card>
