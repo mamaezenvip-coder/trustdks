@@ -211,7 +211,7 @@ const Index = () => {
  </Dialog>
 
  <div className="min-h-screen bg-gradient-to-br from-[hsl(var(--bg-gradient-start))] via-[hsl(var(--bg-gradient-middle))] to-[hsl(var(--bg-gradient-end))] transition-colors duration-500">
- <div className="relative w-full max-w-md mx-auto p-4 space-y-6">
+ <div className="relative w-full max-w-md sm:max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto px-4 sm:px-6 py-4 space-y-6 overflow-x-hidden">
  {/* Menu superior (3 pontinhos) */}
  <div className="absolute right-3 top-3 z-30">
  <DropdownMenu>

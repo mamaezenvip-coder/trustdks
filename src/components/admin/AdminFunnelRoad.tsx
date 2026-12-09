@@ -51,6 +51,17 @@ const AdminFunnelRoad = () => {
     return c;
   }, [events, purchases]);
 
+  const stops = useMemo(() => {
+    const order = STOPS.map(s => s.key as string);
+    const last: Record<string, number> = {};
+    events.forEach(e => { const i = order.indexOf(e.step); if (i >= 0 && (last[e.visitor_id] ?? -1) < i) last[e.visitor_id] = i; });
+    const c = order.map(() => 0);
+    Object.values(last).forEach(i => { c[i]++; });
+    const total = Object.keys(last).length;
+    const worst = c.slice(0, -1).reduce((b, n, i) => (n > c[b] ? i : b), 0);
+    return { c, total, worst };
+  }, [events]);
+
   const max = Math.max(1, counts.arrived);
   const recent = events.slice(0, 15);
 
@@ -97,6 +108,23 @@ const AdminFunnelRoad = () => {
               );
             })}
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="bg-card/80 border border-border">
+        <CardContent className="p-4 space-y-3">
+          <p className="text-sm font-semibold text-foreground">Onde os visitantes pararam</p>
+          {stops.total === 0 ? <p className="text-xs text-muted-foreground">Sem dados neste período.</p> : <>
+            {stops.c[stops.worst] > 0 && <p className="text-xs text-primary">Maior ponto de saída: {Math.round(stops.c[stops.worst] / stops.total * 100)}% pararam em "{STOPS[stops.worst].label.toLowerCase()}".</p>}
+            {STOPS.map((s, i) => (
+              <div key={s.key} className="flex items-center gap-2 text-xs">
+                <s.Icon className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span className="text-foreground w-32 shrink-0">{i === STOPS.length - 1 ? 'Chegaram à compra' : `Pararam em: ${s.label.toLowerCase()}`}</span>
+                <div className="flex-1 h-1.5 rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${stops.c[i] / stops.total * 100}%` }} /></div>
+                <span className="text-muted-foreground w-14 text-right">{stops.c[i]} ({Math.round(stops.c[i] / stops.total * 100)}%)</span>
+              </div>
+            ))}
+          </>}
         </CardContent>
       </Card>
 
