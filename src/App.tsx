@@ -20,14 +20,16 @@ const Admin = lazy(() => import("./pages/Admin"));
 import SupportChat from"./components/SupportChat";
 import PageMeta from"./components/PageMeta";
 import AppLoading from"./components/AppLoading";
-import {getGuestStart} from"./lib/guestTrial";
+import {getGuestStart, startGuestTrial} from"./lib/guestTrial";
 import AppErrorBoundary from"./components/AppErrorBoundary";
 
 const queryClient = new QueryClient();
 
-const ProtectedRoute = ({children}: {children: React.ReactNode}) => {
+const ProtectedRoute = ({children, autoTrial = false}: {children: React.ReactNode; autoTrial?: boolean}) => {
  const {user, loading} = useAuth();
  if (loading) return <AppLoading />;
+ // Visitante novo abre o app direto com os 30 minutos ativos (início único por aparelho).
+ if (!user && autoTrial && getGuestStart() === null) { localStorage.setItem('mz_guest_trial_start', String(Date.now())); setTimeout(startGuestTrial, 0); }
  if (!user && getGuestStart() === null) return <Navigate to="/login"replace />;
  return <>{children}</>;
 };
@@ -49,7 +51,7 @@ const AppContent = () => {
  <Route path="/privacy" element={<><PageMeta path="/privacy" title="Política de Privacidade | Mamãe Zen Premium" description="Saiba como o Mamãe Zen trata seus dados: armazenamento local, uso da localização em emergências, cookies e segurança." /><Privacy /></>} />
  <Route path="/privacidade" element={<><PageMeta path="/privacy" title="Política de Privacidade | Mamãe Zen Premium" description="Saiba como o Mamãe Zen trata seus dados: armazenamento local, uso da localização em emergências, cookies e segurança." /><Privacy /></>} />
  <Route path="/admin" element={<><PageMeta path="/admin" title="Painel administrativo | Mamãe Zen Premium" description="Área restrita de gestão do Mamãe Zen: clientes, chaves de licença, mídias e suporte." noindex /><ProtectedRoute><Suspense fallback={<AppLoading />}><Admin /></Suspense></ProtectedRoute></>} />
- <Route path="/" element={<><PageMeta path="/" title="Mamãe Zen Premium - Sistema para mães de primeira viagem" description="Guias práticos, trackers de sono e amamentação, mapa de emergência, sons calmantes e e-books para mães de primeira viagem." /><ProtectedRoute><Index /></ProtectedRoute></>} />
+ <Route path="/" element={<><PageMeta path="/" title="Mamãe Zen Premium - Sistema para mães de primeira viagem" description="Guias práticos, trackers de sono e amamentação, mapa de emergência, sons calmantes e e-books para mães de primeira viagem." /><ProtectedRoute autoTrial><Index /></ProtectedRoute></>} />
  <Route path="*" element={<><PageMeta path="/404" title="Página não encontrada | Mamãe Zen Premium" description="A página que você procura não existe no Mamãe Zen. Volte para o início e continue acompanhando a rotina do seu bebê." noindex /><NotFound /></>} />
  </Routes>
  {user && <SupportChat />}
