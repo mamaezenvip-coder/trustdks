@@ -60,7 +60,7 @@ export const PlanOffer = () => {
         <footer className="mt-7 pt-5 border-t border-border">
           <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="w-3.5 h-3.5"/>Pix direto ou cartão via Cakto</p>
           <Button variant="link" className="w-full h-auto py-4 whitespace-normal text-sm text-foreground" onClick={()=>navigate('/login?access=license')}>Já possui uma chave? Ativar acesso</Button>
-          <Button variant="ghost" className="w-full text-sm text-muted-foreground" onClick={()=>navigate('/login?access=login')}>Criar cadastro ou entrar</Button>
+          <Button variant="ghost" className="w-full text-sm text-muted-foreground" onClick={()=>navigate('/login?access=signup')}>Criar cadastro ou entrar</Button>
           <p className="text-xs leading-5 text-muted-foreground text-center mt-4">Confira as condições de pagamento no checkout. A licença é vinculada à sua conta.</p>
         </footer>
       </main>
@@ -81,7 +81,7 @@ export const TrialInvite = ({ onPlans }: { onPlans: () => void }) => {
         <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
           {['Acesso completo por 7 dias', 'Sem cartão de crédito', 'Cancele quando quiser, sem compromisso'].map(t=><li key={t} className="flex gap-3"><Check className="w-4 h-4 text-primary shrink-0 mt-0.5"/>{t}</li>)}
         </ul>
-        <Button className="w-full mt-7 h-auto min-h-12 py-3 whitespace-normal font-semibold" onClick={()=>navigate('/login?access=login')}>Sim, quero meus 7 dias grátis <ArrowRight/></Button>
+        <Button className="w-full mt-7 h-auto min-h-12 py-3 whitespace-normal font-semibold" onClick={()=>navigate('/login?access=signup')}>Sim, quero meus 7 dias grátis <ArrowRight/></Button>
         <Button variant="ghost" className="w-full mt-2 text-sm text-muted-foreground" onClick={()=>navigate('/login?access=login')}>Já tenho cadastro, fazer login</Button>
         <Button variant="link" className="w-full mt-1 text-xs text-muted-foreground whitespace-normal h-auto" onClick={onPlans}>Prefiro conhecer os planos de assinatura</Button>
       </main>

@@ -28,7 +28,7 @@ const Login = () => {
  const [mode, setMode] = useState<AuthMode>('login');
  const [params] = useSearchParams();
  const [showAuth, setShowAuth] = useState(params.has('access'));
- useEffect(() => { if (params.has('access')) { setShowAuth(true); setMode(params.get('access') === 'license' ? 'license' : 'login'); } }, [params]);
+ useEffect(() => { if (params.has('access')) { setShowAuth(true); const a=params.get('access'); setMode(a === 'license' ? 'license' : a === 'signup' ? 'signup' : 'login'); setTimeout(()=>document.getElementById('account-access')?.scrollIntoView({block:'start'}),50); } }, [params]);
  const [email, setEmail] = useState('');
  const [password, setPassword] = useState('');
  const [confirmPassword, setConfirmPassword] = useState('');
