@@ -9,3 +9,9 @@
 - [ ] Add educational choking/fever guidance with reliable sources.
 - [ ] Improve emergency presentation and provide hospital photo/information access without changing search or routes.
 - [ ] Verify guest flow, mobile layout and existing navigation.
+
+## Google welcome guide (current request)
+- [ ] Create and visually review the shared educational PDF with installation diagrams and reliable sources.
+- [ ] Add an installation-help page with supported browser prompt and Android/iPhone fallback.
+- [ ] Add the branded welcome email and authenticated, idempotent Google sign-in trigger.
+- [ ] Test download, installation branches, email rendering and send authorization; deploy email functions.

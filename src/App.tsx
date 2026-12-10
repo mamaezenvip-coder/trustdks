@@ -15,6 +15,7 @@ import NotFound from"./pages/NotFound";
 import Privacy from"./pages/Privacy";
 import Login from"./pages/Login";
 import ResetPassword from"./pages/ResetPassword";
+import Install from './pages/Install';
 import {lazy, Suspense} from "react";
 const Admin = lazy(() => import("./pages/Admin"));
 import SupportChat from"./components/SupportChat";
@@ -67,6 +68,7 @@ const AppContent = () => {
  <Sonner />
  <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
  <Routes>
+ <Route path="/instalar" element={<><PageMeta path="/instalar" title="Instalar no celular | Mamãe Zen" description="Adicione o Mamãe Zen à tela inicial e baixe seu guia visual de boas-vindas." /><Install /></>} />
  <Route path="/login" element={<><PageMeta path="/login" title="Entrar ou criar conta | Mamãe Zen Premium" description="Acesse o Mamãe Zen Premium com e-mail, Google ou chave de licença e libere guias, trackers e sons calmantes para o seu bebê." /><Login /></>} />
  <Route path="/reset-password" element={<><PageMeta path="/reset-password" title="Redefinir senha | Mamãe Zen Premium" description="Crie uma nova senha para a sua conta Mamãe Zen Premium com segurança e volte a acompanhar a rotina do seu bebê." noindex /><ResetPassword /></>} />
  <Route path="/privacy" element={<><PageMeta path="/privacy" title="Política de Privacidade | Mamãe Zen Premium" description="Saiba como o Mamãe Zen trata seus dados: armazenamento local, uso da localização em emergências, cookies e segurança." /><Privacy /></>} />

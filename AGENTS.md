@@ -1,4 +1,7 @@
 # Architecture rules
+- Keep installation help on `/instalar` with manifest-only support; invoke browser install prompts only on a user's click and retain platform-specific fallback instructions.
+- Google welcome sends use the verified caller's Google identity, a fixed PDF/template and a user-ID idempotency key; never accept a recipient from the browser or block sign-in on email failure.
+- Build the shared welcome PDF with `scripts/create-welcome-guide.py`; keep source-linked educational content without child-data forms, medication doses or rigid sleep schedules.
 - Scope acquisition-screen theme overrides to `.healthtech` in global CSS, so presentation changes do not alter the internal app theme.
 - Keep the existing guest-trial and authentication logic unchanged when redesigning acquisition screens; presentation must not reset trial eligibility.
 - Render the expired guest offer into `document.body` with a portal so sticky ancestors and first-visit dialogs cannot intercept its controls.

@@ -35,6 +35,14 @@ export const AuthProvider = ({children}: {children: ReactNode}) => {
  const [license, setLicense] = useState<LicenseInfo>(emptyLicense);
  const [licenseLoading, setLicenseLoading] = useState(true);
 
+ // Separate from the auth callback: email failure must never block sign-in.
+ useEffect(() => {
+   if (!user || !user.app_metadata?.providers?.includes('google')) return;
+   supabase.functions.invoke('send-welcome-email', { body: {} }).then(({ error }) => {
+     if (error) console.warn('Welcome email unavailable; account access is unchanged.');
+   }).catch(() => console.warn('Welcome email unavailable; account access is unchanged.'));
+ }, [user?.id]);
+
  const computeDays = (expiresAt: string) => {
  const ms = new Date(expiresAt).getTime() - Date.now();
  return Math.max(0, Math.ceil(ms / (1000 * 60 * 60 * 24)));

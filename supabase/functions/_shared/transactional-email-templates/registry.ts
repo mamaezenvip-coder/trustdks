@@ -1,6 +1,7 @@
 import type { ComponentType } from 'npm:react@18.3.1'
 
 import { template as licenseKeyTemplate } from './license-key.tsx'
+import { template as googleWelcomeTemplate } from './google-welcome.tsx'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -20,6 +21,7 @@ export interface TemplateEntry {
  *   // then add to TEMPLATES: 'welcome': welcomeTemplate
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
+  'google-welcome': googleWelcomeTemplate,
   'license-key': licenseKeyTemplate,
   // Add templates here as they are created, e.g.:
   // 'welcome': welcomeTemplate,
