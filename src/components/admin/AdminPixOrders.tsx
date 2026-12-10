@@ -11,7 +11,7 @@ type Order = Tables<'pix_orders'>;
 const money = (n: number) => `R$ ${Number(n).toFixed(2).replace('.', ',')}`;
 
 const keyMessage = (o: Order) =>
-  `Olá, ${o.customer_name}! Seu pagamento de ${money(o.amount)} (${o.plan === 'anual' ? 'Plano Anual' : 'Plano Mensal'}) do Mamãe Zen foi confirmado.\n\nSua chave de ativação: ${o.license_key}\n\nPara ativar: abra o app, toque em "Já possui uma chave? Ativar acesso" e cole a chave.\nhttps://sistemamamaezen.lovable.app/login?access=license\n\nObrigada por confiar no Mamãe Zen!`;
+  `Olá, ${o.customer_name}! Seu pagamento de ${money(o.amount)} (${o.plan === 'anual' ? 'Plano Anual' : 'Plano Mensal'}) do Mamãe Zen foi confirmado.\n\nSua chave de ativação: ${o.license_key}\n\nPara ativar: abra o app, toque em "Já possui uma chave? Ativar acesso" e cole a chave.\nhttps://mamaezen.app/login?access=license\n\nObrigada por confiar no Mamãe Zen!`;
 
 const AdminPixOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -35,6 +35,7 @@ const AdminPixOrders = () => {
     setBusy(null);
     if (error) return toast.error('Erro ao aprovar pedido');
     toast.success(`Pagamento confirmado. Chave: ${(data as { key?: string })?.key}`);
+    await sendEmail(o);
     load();
   };
 
@@ -46,9 +47,11 @@ const AdminPixOrders = () => {
     load();
   };
 
-  const sendEmail = (o: Order) => {
-    const subject = encodeURIComponent('Mamãe Zen — pagamento confirmado e sua chave de ativação');
-    window.open(`mailto:${o.customer_email}?subject=${subject}&body=${encodeURIComponent(keyMessage(o))}`, '_blank');
+  const sendEmail = async (o: Order) => {
+    const { data, error } = await supabase.functions.invoke('send-license-email', { body: { orderId: o.id } });
+    if (error) return toast.error('Não foi possível enviar o e-mail. Use o WhatsApp ou copie a mensagem.');
+    if ((data as { sent?: boolean })?.sent === false) return toast.warning('Este e-mail está bloqueado para envio. Use o WhatsApp.');
+    toast.success(`E-mail com a chave enviado para ${o.customer_email}`);
   };
   const sendWhats = (o: Order) => {
     const phone = (o.customer_phone || '').replace(/\D/g, '');

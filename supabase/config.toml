@@ -3,3 +3,7 @@ project_id = "jaokjrofxgkchqrnrgod"
 [functions]
   [functions.auth-email-hook]
     verify_jwt = false
+  [functions.preview-transactional-email]
+    verify_jwt = false
+  [functions.send-license-email]
+    verify_jwt = false
