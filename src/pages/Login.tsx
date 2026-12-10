@@ -391,15 +391,17 @@ const Login = () => {
  </Button>
 
  {mode ==='login'&& (
- <div className="flex items-center justify-between gap-2 px-1 text-[11px]">
+ <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
  <Button
  type="button"onClick={handleForgotPassword}
- className="text-primary hover:text-primary/80 font-medium underline-offset-2 hover:underline">
- {isUSA?'Forgot password?':'Esqueci minha senha'}
+ variant="link"size="sm"
+ className="h-auto p-0 gap-2 text-sm font-semibold text-primary underline decoration-primary/40 underline-offset-4 hover:text-primary hover:decoration-primary">
+ <Key className="w-4 h-4"/>{isUSA?'Forgot password?':'Esqueci minha senha'}
  </Button>
  <Button
  type="button"onClick={handleResendConfirmation}
- className="text-muted-foreground hover:text-foreground font-medium underline-offset-2 hover:underline">
+ variant="link"size="sm"
+ className="h-auto p-0 text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground">
  {isUSA?'Resend confirmation':'Reenviar confirmação'}
  </Button>
  </div>

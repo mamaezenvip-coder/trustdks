@@ -98,6 +98,22 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_trial_locks: {
+        Row: {
+          fingerprint: string
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          fingerprint: string
+          started_at?: string
+        }
+        Update: {
+          fingerprint?: string
+          started_at?: string
+        }
+        Relationships: []
+      }
       key_activations: {
         Row: {
           activated_at: string
@@ -404,6 +420,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      guest_trial_claim: { Args: { p_fingerprint: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

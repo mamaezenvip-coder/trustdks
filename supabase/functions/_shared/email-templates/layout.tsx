@@ -4,6 +4,7 @@ import { Body, Button, Container, Head, Heading, Hr, Html, Img, Preview, Section
 
 export const BRAND = { pink: '#E6007E', ink: '#111114', muted: '#5B5B66', soft: '#FFF0F7', url: 'https://mamaezen.app' }
 export const LOGO_URL = 'https://mamaezen.app/email-logo.png'
+export const HEADER_URL = 'https://mamaezen.app/email-header.png'
 
 export const Layout = ({ preview, title, children }: { preview: string; title: string; children: React.ReactNode }) => (
   <Html lang="pt-BR" dir="ltr">
@@ -11,10 +12,7 @@ export const Layout = ({ preview, title, children }: { preview: string; title: s
     <Preview>{preview}</Preview>
     <Body style={main}>
       <Container style={card}>
-        <Section style={band}>
-          <Img src={LOGO_URL} width="64" height="64" alt="Mamãe Zen" style={{ margin: '0 auto', borderRadius: '16px' }} />
-          <Text style={brand}>Mamãe Zen</Text>
-        </Section>
+        <Img src={HEADER_URL} width="560" alt="Mamãe Zen" style={header} />
         <Section style={{ padding: '28px 28px 8px' }}>
           <Heading style={h1}>{title}</Heading>
           {children}
@@ -41,8 +39,7 @@ export const Code = ({ children }: { children: React.ReactNode }) => <Text style
 
 const main = { backgroundColor: '#ffffff', fontFamily: 'Helvetica, Arial, sans-serif', padding: '24px 0' }
 const card = { maxWidth: '560px', margin: '0 auto', border: '1px solid #F1E3EA', borderRadius: '20px', overflow: 'hidden' as const }
-const band = { backgroundColor: BRAND.ink, padding: '28px 20px 18px', textAlign: 'center' as const, borderBottom: `4px solid ${BRAND.pink}` }
-const brand = { color: '#ffffff', fontSize: '18px', fontWeight: 'bold' as const, margin: '12px 0 0', letterSpacing: '0.5px' }
+const header = { width: '100%', maxWidth: '560px', display: 'block' as const, border: '0' }
 const h1 = { fontSize: '22px', fontWeight: 'bold' as const, color: BRAND.ink, margin: '0 0 16px' }
 const text = { fontSize: '15px', color: BRAND.muted, lineHeight: '1.6', margin: '0 0 18px' }
 const button = { backgroundColor: BRAND.pink, color: '#ffffff', fontSize: '15px', fontWeight: 'bold' as const, borderRadius: '999px', padding: '14px 28px', textDecoration: 'none' }

@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { trackStep } from '@/lib/funnel';
 import {Toaster} from"@/components/ui/toaster";
 import InAppBrowser from"@/components/InAppBrowser";
 import {Toaster as Sonner} from"@/components/ui/sonner";
 import {TooltipProvider} from"@/components/ui/tooltip";
 import {QueryClient, QueryClientProvider} from"@tanstack/react-query";
-import {BrowserRouter, Routes, Route, Navigate} from"react-router-dom";
+import {BrowserRouter, Routes, Route, Navigate, useLocation} from"react-router-dom";
 import {CountryProvider} from"@/contexts/CountryContext";
 import {ThemeProvider} from"@/contexts/ThemeContext";
 import {AuthProvider, useAuth} from"@/contexts/AuthContext";
@@ -20,25 +20,46 @@ const Admin = lazy(() => import("./pages/Admin"));
 import SupportChat from"./components/SupportChat";
 import PageMeta from"./components/PageMeta";
 import AppLoading from"./components/AppLoading";
-import {getGuestStart, startGuestTrial} from"./lib/guestTrial";
+import {getGuestStart, resolveGuestStart, startGuestTrial} from"./lib/guestTrial";
 import AppErrorBoundary from"./components/AppErrorBoundary";
 
 const queryClient = new QueryClient();
 
 const ProtectedRoute = ({children, autoTrial = false}: {children: React.ReactNode; autoTrial?: boolean}) => {
  const {user, loading} = useAuth();
+ const [resolved, setResolved] = useState(false);
+
+ useEffect(() => {
+  if (loading) return;
+  if (user || !autoTrial) { setResolved(true); return; }
+  let alive = true;
+  // Confere as camadas locais e o registro do aparelho antes de liberar um teste novo.
+  resolveGuestStart().then((s) => {
+   if (!alive) return;
+   if (s === null) startGuestTrial();
+   setResolved(true);
+  });
+  return () => { alive = false; };
+ }, [loading, user, autoTrial]);
+
  if (loading) return <AppLoading />;
- // Visitante novo abre o app direto com os 30 minutos ativos (início único por aparelho).
- if (!user && autoTrial && getGuestStart() === null) { localStorage.setItem('mz_guest_trial_start', String(Date.now())); setTimeout(startGuestTrial, 0); }
+ if (!user && autoTrial && !resolved) return <AppLoading />;
  if (!user && getGuestStart() === null) return <Navigate to="/login"replace />;
  return <>{children}</>;
+};
+
+// O chat de especialistas existe só dentro do aplicativo, nunca no painel administrativo.
+const SupportChatGate = () => {
+ const { pathname } = useLocation();
+ const { user } = useAuth();
+ if (!user || pathname.startsWith('/admin')) return null;
+ return <SupportChat />;
 };
 
 const AppContent = () => {
  useCacheCleanup();
  useEffect(() => { if (!location.pathname.startsWith('/admin')) trackStep('arrived'); }, []);
- const {user} = useAuth();
- 
+
  return (
  <>
  <Toaster />
@@ -54,7 +75,7 @@ const AppContent = () => {
  <Route path="/" element={<><PageMeta path="/" title="Mamãe Zen Premium - Sistema para mães de primeira viagem" description="Guias práticos, trackers de sono e amamentação, mapa de emergência, sons calmantes e e-books para mães de primeira viagem." /><ProtectedRoute autoTrial><Index /></ProtectedRoute></>} />
  <Route path="*" element={<><PageMeta path="/404" title="Página não encontrada | Mamãe Zen Premium" description="A página que você procura não existe no Mamãe Zen. Volte para o início e continue acompanhando a rotina do seu bebê." noindex /><NotFound /></>} />
  </Routes>
- {user && <SupportChat />}
+ <SupportChatGate />
  </BrowserRouter>
  </>
 );
