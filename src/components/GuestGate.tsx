@@ -76,14 +76,11 @@ export const TrialInvite = ({ onPlans }: { onPlans: () => void }) => {
         <div className="flex items-center gap-3 mb-5"><img src={logo} alt="" className="w-10 h-10 rounded-lg"/><p className="text-lg font-semibold">Mamãe Zen</p></div>
         <div className="relative -mx-6 aspect-[16/7] overflow-hidden"><img src={mother} alt="Mãe acolhendo seu bebê" className="w-full h-full object-cover"/><div className="absolute inset-0 healthtech-photo-fade"/></div>
         <p className="text-xs text-primary font-medium mt-2 mb-3">Seus 30 minutos de teste terminaram</p>
-        <h1 className="text-[28px] font-semibold leading-tight">Gostaria de usar por mais 7 dias grátis?</h1>
-        <p className="text-sm text-muted-foreground leading-6 mt-4">Crie seu cadastro e continue usando todos os recursos do Mamãe Zen por mais 7 dias, sem cartão e sem cobrança agora.</p>
-        <ul className="mt-6 space-y-3 text-sm text-muted-foreground">
-          {['Acesso completo por 7 dias', 'Sem cartão de crédito', 'Cancele quando quiser, sem compromisso'].map(t=><li key={t} className="flex gap-3"><Check className="w-4 h-4 text-primary shrink-0 mt-0.5"/>{t}</li>)}
-        </ul>
-        <Button className="w-full mt-7 h-auto min-h-12 py-3 whitespace-normal font-semibold" onClick={()=>navigate('/login?access=signup')}>Sim, quero meus 7 dias grátis <ArrowRight/></Button>
-        <Button variant="ghost" className="w-full mt-2 text-sm text-muted-foreground" onClick={()=>navigate('/login?access=login')}>Já tenho cadastro, fazer login</Button>
-        <Button variant="link" className="w-full mt-1 text-xs text-muted-foreground whitespace-normal h-auto" onClick={onPlans}>Prefiro conhecer os planos de assinatura</Button>
+        <h1 className="text-[28px] font-semibold leading-tight">Crie seu cadastro e libere mais 7 dias grátis</h1>
+        <p className="text-sm text-muted-foreground leading-6 mt-4">Continue usando o Mamãe Zen com calma. Caso você não tenha interesse agora, tudo bem.</p>
+        <Button className="w-full mt-7 h-auto min-h-12 py-3 whitespace-normal font-semibold" onClick={()=>navigate('/login?access=signup')}>Criar cadastro e liberar 7 dias grátis <ArrowRight/></Button>
+        <Button variant="outline" className="w-full mt-3 min-h-12" onClick={()=>navigate('/login?access=login')}>Já tenho cadastro, fazer login</Button>
+        <Button variant="ghost" className="w-full mt-2 text-xs text-muted-foreground whitespace-normal h-auto" onClick={onPlans}>Conhecer os planos</Button>
       </main>
     </div>, document.body
   );
