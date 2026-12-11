@@ -15,3 +15,7 @@
 - [ ] Add an installation-help page with supported browser prompt and Android/iPhone fallback.
 - [ ] Add the branded welcome email and authenticated, idempotent Google sign-in trigger.
 - [ ] Test download, installation branches, email rendering and send authorization; deploy email functions.
+
+## iPhone installation guide
+- [x] Recreate the Safari steps as clean illustrations; show automatically on iPhone and preserve Android.
+- [x] Verify mobile/desktop layouts and both installation branches (simulated iPhone/Android; native Safari confirmation remains user-operated).

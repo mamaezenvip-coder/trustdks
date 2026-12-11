@@ -1,5 +1,5 @@
 # Architecture rules
-- Keep installation help on `/instalar` with manifest-only support; invoke browser install prompts only on a user's click and retain platform-specific fallback instructions.
+- Keep installation help on `/instalar` with manifest-only support and click-only browser prompts; render the iPhone Safari guide as source-drawn SVG diagrams with semantic tokens, so labels stay sharp and private reference screenshots never ship.
 - Google welcome sends use the verified caller's Google identity, a fixed PDF/template and a user-ID idempotency key; never accept a recipient from the browser or block sign-in on email failure.
 - Build the shared welcome PDF with `scripts/create-welcome-guide.py`; keep source-linked educational content without child-data forms, medication doses or rigid sleep schedules.
 - Scope acquisition-screen theme overrides to `.healthtech` in global CSS, so presentation changes do not alter the internal app theme.

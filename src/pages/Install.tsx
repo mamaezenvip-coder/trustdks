@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Download, MoreVertical, Share, ShieldCheck, Smartphone } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Download, MoreVertical, ShieldCheck, Smartphone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import logo from '@/assets/mamae-zen-logo.png';
 import guide from '@/assets/welcome-guide.asset.json';
+import IphoneInstallGuide from '@/components/IphoneInstallGuide';
 
 interface InstallPrompt extends Event {
   prompt(): Promise<void>;
@@ -37,9 +38,7 @@ export default function Install() {
     finally { setPrompt(null); setBusy(false); }
   };
 
-  const steps = ios
-    ? ['Abra mamaezen.app no Safari do iPhone.', 'Toque em Compartilhar: o quadrado com a seta para cima.', 'Escolha “Adicionar à Tela de Início”.', 'Confirme em “Adicionar”.']
-    : ['Abra mamaezen.app no Chrome do Android.', 'Toque nos três pontos do navegador.', 'Escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.', 'Confirme para criar o ícone no celular.'];
+  const steps = ['Abra mamaezen.app no Chrome do Android.', 'Toque nos três pontos do navegador.', 'Escolha “Instalar aplicativo” ou “Adicionar à tela inicial”.', 'Confirme para criar o ícone no celular.'];
 
   return (
     <main className="min-h-[100dvh] bg-background text-foreground px-5 py-8 sm:py-12">
@@ -52,10 +51,10 @@ export default function Install() {
         <p className="mt-6 text-muted-foreground leading-7">Um ícone no celular para voltar com facilidade. Sem baixar pela loja e sem informar dados da criança.</p>
         <section className="mt-8 rounded-2xl border border-border/25 bg-card p-6">
           <div className="flex items-center gap-3"><Smartphone className="text-primary" /><h2 className="text-xl font-semibold">{installed ? 'O aplicativo já está instalado' : 'Adicionar ao celular'}</h2></div>
-          {prompt && !installed && <Button className="mt-6 min-h-12 w-full whitespace-normal" disabled={busy} onClick={install}>{busy ? 'Aguardando o navegador…' : 'Instalar Mamãe Zen'}</Button>}
+          {prompt && !ios && !installed && <Button className="mt-6 min-h-12 w-full whitespace-normal" disabled={busy} onClick={install}>{busy ? 'Aguardando o navegador…' : 'Instalar Mamãe Zen'}</Button>}
           {installed ? <p className="mt-4 text-muted-foreground">Abra pelo ícone Mamãe Zen na sua tela inicial.</p> : <>
-            <p className="mt-4 text-sm text-muted-foreground">{ios ? 'No iPhone, confirme pelo menu do Safari.' : 'Se o navegador não oferecer o botão de instalação, siga estes passos:'}</p>
-            <ol className="mt-6 space-y-5">{steps.map((step, index) => <li key={step} className="flex items-start gap-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold">{index + 1}</span><span className="flex-1 pt-1 text-sm leading-6">{step}</span>{index === 1 && (ios ? <Share className="h-5 w-5 text-primary" /> : <MoreVertical className="h-5 w-5 text-primary" />)}</li>)}</ol>
+            <p className="mt-4 text-sm text-muted-foreground">{ios ? 'Instale no iPhone seguindo estas imagens. A confirmação é feita pelo menu do Safari.' : 'Se o navegador não oferecer o botão de instalação, siga estes passos:'}</p>
+            <>{ios ? <IphoneInstallGuide /> : <ol className="mt-6 space-y-5">{steps.map((step, index) => <li key={step} className="flex items-start gap-4"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold">{index + 1}</span><span className="flex-1 pt-1 text-sm leading-6">{step}</span>{index === 1 && <MoreVertical className="h-5 w-5 text-primary" />}</li>)}</ol>}</>
           </>}
           <p role="status" className="mt-4 text-sm text-muted-foreground">{message}</p>
           <p className="mt-5 border-t border-border/20 pt-5 text-xs leading-5 text-muted-foreground">Abriu pelo Gmail, Instagram ou WhatsApp? Use a opção “Abrir no navegador”. Os nomes dos menus variam entre aparelhos. O Mamãe Zen precisa de internet.</p>
