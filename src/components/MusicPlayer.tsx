@@ -373,6 +373,14 @@ const MusicPlayer = () => {
               {texts.tapToPlay}
             </p>
           )}
+          <div className="mt-2 rounded-lg border border-primary/30 bg-primary/10 p-3 flex gap-2 items-start">
+            <Moon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <p className="text-xs text-foreground/90 leading-relaxed">
+              {isUSA
+                ? 'Zen tip: lock your screen to keep listening. If it pauses, wake the screen (no need to unlock) and tap Play on the lock screen controls.'
+                : 'Dica Zen: pode apagar a tela. Se o som pausar, acenda a tela (sem desbloquear) e toque em Play no controle da tela de bloqueio.'}
+            </p>
+          </div>
         </div>
       )}
 

@@ -185,6 +185,13 @@ class BackgroundAudioService {
     } catch {
       /* handler não suportado */
     }
+    // Avançar/voltar na tela de bloqueio reinicia a faixa atual em vez de sumir com o controle
+    try {
+      navigator.mediaSession.setActionHandler('seekbackward', () => this.controlHandlers.play?.());
+      navigator.mediaSession.setActionHandler('seekforward', () => this.controlHandlers.play?.());
+    } catch {
+      /* handler não suportado */
+    }
   }
 
   private updateWebMediaSessionMetadata(metadata?: AudioMetadata): void {
@@ -390,6 +397,12 @@ class BackgroundAudioService {
 
   public pauseAudio(): void {
     this.audioState = { ...this.audioState, isPlaying: false };
+    // mantém o cartão do Mamãe Zen na tela de bloqueio para a mãe tocar Play
+    this.updateWebMediaSessionMetadata({
+      title: this.audioState.title,
+      artist: this.audioState.artist,
+      artwork: this.audioState.artwork,
+    });
     this.releaseWakeLock();
     this.stopKeepAlive();
     this.finishNativeBackgroundTask();
