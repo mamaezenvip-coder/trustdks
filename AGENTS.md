@@ -12,3 +12,6 @@
 - Pix checkout validates customer contact before locally generating the static BR Code; generation animation must not imply bank confirmation, and receipt submission preserves manual admin approval.
 - Funnel tracking logs only an anonymous random visitor id and device model to `funnel_events` (insert-only for clients, admin-only reads); never store names, phones or location there.
 - Admin device list (`admin_devices`) is a visibility alert, not the access control; `/admin` access stays enforced by the admin role and RLS.
+- Use BackgroundAudioService's single audio element for local playback and the best-effort YouTube companion; stop the previous owner before switching sources to avoid ghost audio.
+- Keep the resolved local queue and ended transitions in PersistentAudioPlayer, outside React; media handlers select real adjacent tracks and playback state follows player events, not keep-alive timers.
+- Never describe Media Session, silent audio or screen wake locks as a guarantee of YouTube background playback; native mobile battery and browser restrictions still require real-device checks.

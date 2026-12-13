@@ -19,3 +19,8 @@
 ## iPhone installation guide
 - [x] Recreate the Safari steps as clean illustrations; show automatically on iPhone and preserve Android.
 - [x] Verify mobile/desktop layouts and both installation branches (simulated iPhone/Android; native Safari confirmation remains user-operated).
+
+## Continuous audio (current request)
+- [ ] Keep one audio element and an event-driven queue for local sounds; synchronize playback and media controls.
+- [ ] Add YouTube previous/next and an optional media companion without promising background playback.
+- [ ] Exercise queue rules, playback errors and both players; native Android/iOS lock-screen verification needs real devices.

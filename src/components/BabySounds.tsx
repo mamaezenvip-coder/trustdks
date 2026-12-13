@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useEffect, useState } from "react";
-import { Play, Pause, Volume2, Music, Loader2, Info, Square } from "lucide-react";
+import { Play, Pause, Volume2, Music, Loader2, Info, Square, SkipBack, SkipForward } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useCountry } from "@/contexts/CountryContext";
 import { useNativeMediaPlayer, type PlayableTrack } from "@/hooks/useNativeMediaPlayer";
@@ -28,6 +28,7 @@ export default function BabySounds() {
     resume,
     stop,
     setVolume,
+    next, previous, error,
   } = useNativeMediaPlayer();
 
   const [tracks, setTracks] = useState<DbTrack[]>([]);
@@ -56,7 +57,7 @@ export default function BabySounds() {
     title: isUSA ? 'Soothing Sounds Mamãe Zen' : 'Sons Calmantes Mamãe Zen',
     description: isUSA
       ? 'High-quality audio with lockscreen background playback'
-      : 'Áudios em alta qualidade tocando com tela bloqueada',
+      : 'Sons locais com reprodução contínua e controles de mídia',
     playing: isUSA ? 'Playing' : 'Tocando',
     paused: isUSA ? 'Paused' : 'Pausado',
     loading: isUSA ? 'Loading...' : 'Carregando...',
@@ -64,8 +65,8 @@ export default function BabySounds() {
       ? 'No sounds available yet. The admin can add them from the admin panel.'
       : 'Nenhum som cadastrado ainda. O admin pode adicionar pelo painel /admin.',
     lockscreen: isUSA
-      ? 'Native player: keeps playing with the screen locked.'
-      : 'Player nativo: continua tocando com a tela bloqueada.',
+      ? 'Local audio with lock-screen controls on supported devices. Battery-saving settings may interrupt playback.'
+      : 'Sons locais com controles na tela de bloqueio em aparelhos compatíveis. A economia de bateria pode interromper a reprodução.',
   };
 
   const handleSelect = (track: DbTrack) => {
@@ -79,7 +80,7 @@ export default function BabySounds() {
       }
       return;
     }
-    play(track);
+    play(track, tracks);
     toast({ title: track.title, description: track.subtitle || undefined });
   };
 
@@ -95,6 +96,7 @@ export default function BabySounds() {
         </CardDescription>
       </CardHeader>
       <CardContent className="pt-2">
+        {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
         {loadingList ? (
           <div className="flex justify-center py-8">
             <Loader2 className="w-6 h-6 animate-spin text-primary" />
@@ -159,17 +161,21 @@ export default function BabySounds() {
                 </div>
               </div>
               <div className="flex items-center gap-1">
+                <Button size="icon" variant="outline" className="h-8 w-8" onClick={previous} aria-label={isUSA ? "Previous sound" : "Som anterior"}><SkipBack className="w-3 h-3" /></Button>
                 <Button
                   size="icon"
                   variant="outline"
+                  aria-label={isPlaying ? "Pausar som" : "Reproduzir som"}
                   onClick={() => (isPlaying ? pause() : resume())}
                   className="h-8 w-8 border-primary/40 text-primary hover:bg-primary/10"
                 >
                   {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
                 </Button>
+                <Button size="icon" variant="outline" className="h-8 w-8" onClick={next} aria-label={isUSA ? "Next sound" : "Próximo som"}><SkipForward className="w-3 h-3" /></Button>
                 <Button
                   size="icon"
                   variant="outline"
+                  aria-label="Parar som"
                   onClick={stop}
                   className="h-8 w-8 border-primary/40 text-primary hover:bg-primary/10"
                 >

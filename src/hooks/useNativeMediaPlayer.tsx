@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { PersistentAudioPlayer } from '@/services/PersistentAudioPlayer';
+import logo from '@/assets/mamae-zen-logo.png';
 import { supabase } from '@/integrations/supabase/client';
 import { backgroundAudioService } from '@/services/BackgroundAudioService';
 
@@ -26,6 +28,7 @@ async function getSignedUrl(path: string): Promise<string> {
 
 async function getPublicOrSignedCover(path?: string | null): Promise<string | undefined> {
   if (!path) return undefined;
+  if (path.startsWith('/') || path.startsWith('http')) return new URL(path, window.location.origin).href;
   try {
     return await getSignedUrl(path);
   } catch {
@@ -33,136 +36,69 @@ async function getPublicOrSignedCover(path?: string | null): Promise<string | un
   }
 }
 
+let player: PersistentAudioPlayer | null = null;
+function getPlayer() {
+  if (!player) {
+    player = new PersistentAudioPlayer(backgroundAudioService.getAudioElement(), {
+      started: (track) => backgroundAudioService.startAudio(track.id, {
+        title: track.title, artist: track.subtitle || 'Mamãe Zen', artwork: track.artwork || logo,
+      }, 'native'),
+      paused: () => backgroundAudioService.pauseAudio(),
+      stopped: () => backgroundAudioService.stopAudio(),
+    });
+  }
+  return player;
+}
+
 export const useNativeMediaPlayer = () => {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [currentTrackId, setCurrentTrackId] = useState<string | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [volume, setVolumeState] = useState(70);
+  const controller = getPlayer();
+  const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+  const token = useRef(0);
+  const [resolving, setResolving] = useState(false);
+  const [resolveError, setResolveError] = useState<string | null>(null);
 
-  const ensureAudio = useCallback(() => {
-    if (audioRef.current) return audioRef.current;
-    let el = document.getElementById('mamae-zen-native-audio') as HTMLAudioElement | null;
-    if (!el) {
-      el = document.createElement('audio');
-      el.id = 'mamae-zen-native-audio';
-      el.preload = 'auto';
-      el.crossOrigin = 'anonymous';
-      el.loop = true;
-      (el as any).playsInline = true;
-      el.setAttribute('playsinline', 'true');
-      el.style.display = 'none';
-      document.body.appendChild(el);
+  const bindControls = useCallback(() => {
+    backgroundAudioService.setControlHandlers({
+      play: () => { void controller.resume(); }, pause: controller.pause, stop: controller.stop,
+      nexttrack: () => { void controller.next(); }, previoustrack: () => { void controller.previous(); },
+    });
+  }, [controller]);
+
+  useEffect(() => () => {
+    ++token.current;
+    if (backgroundAudioService.getState().source === 'native') controller.stop();
+  }, [controller]);
+
+  const play = useCallback(async (track: PlayableTrack, queue: PlayableTrack[] = [track]) => {
+    const request = ++token.current;
+    setResolving(true);
+    setResolveError(null);
+    if (backgroundAudioService.getState().source === 'youtube') {
+      // Stop the iframe before replacing the shared element's source.
+      backgroundAudioService.stopCurrentPlayer();
     }
-    audioRef.current = el;
-    return el;
-  }, []);
-
-  useEffect(() => {
-    const el = ensureAudio();
-    const onPlay = () => setIsPlaying(true);
-    const onPause = () => setIsPlaying(false);
-    const onEnded = () => setIsPlaying(false);
-    const onWaiting = () => setIsLoading(true);
-    const onCanPlay = () => setIsLoading(false);
-    el.addEventListener('play', onPlay);
-    el.addEventListener('pause', onPause);
-    el.addEventListener('ended', onEnded);
-    el.addEventListener('waiting', onWaiting);
-    el.addEventListener('canplay', onCanPlay);
-    el.volume = volume / 100;
-    return () => {
-      el.removeEventListener('play', onPlay);
-      el.removeEventListener('pause', onPause);
-      el.removeEventListener('ended', onEnded);
-      el.removeEventListener('waiting', onWaiting);
-      el.removeEventListener('canplay', onCanPlay);
-    };
-  }, [ensureAudio, volume]);
-
-  const play = useCallback(
-    async (track: PlayableTrack) => {
-      const el = ensureAudio();
-      setIsLoading(true);
-      setCurrentTrackId(track.id);
-      try {
-        const [audioUrl, coverUrl] = await Promise.all([
-          track.audio_path.startsWith('/') || track.audio_path.startsWith('http')
-            ? Promise.resolve(new URL(track.audio_path, window.location.origin).href)
-            : getSignedUrl(track.audio_path),
-          getPublicOrSignedCover(track.cover_path),
-        ]);
-        if (el.src !== audioUrl) {
-          el.src = audioUrl;
-          el.load();
-        }
-        el.volume = volume / 100;
-        await el.play();
-
-        backgroundAudioService.setControlHandlers({
-          play: () => el.play().catch(() => undefined),
-          pause: () => el.pause(),
-          stop: () => {
-            el.pause();
-            el.currentTime = 0;
-            setCurrentTrackId(null);
-          },
-        });
-        backgroundAudioService.startAudio(track.id, {
-          title: track.title,
-          artist: track.subtitle || 'Mamãe Zen',
-          artwork: coverUrl,
-        });
-      } catch (e) {
-        console.error('play failed', e);
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [ensureAudio, volume],
-  );
-
-  const pause = useCallback(() => {
-    audioRef.current?.pause();
-    backgroundAudioService.pauseAudio();
-  }, []);
-
-  const resume = useCallback(async () => {
-    const el = audioRef.current;
-    if (!el) return;
     try {
-      await el.play();
-      backgroundAudioService.resumeAudio();
-    } catch (e) {
-      console.warn('resume failed', e);
-    }
-  }, []);
+      const resolved = await Promise.all(queue.map(async (item) => {
+        try {
+          const [url, artwork] = await Promise.all([
+            item.audio_path.startsWith('/') || item.audio_path.startsWith('http')
+              ? Promise.resolve(new URL(item.audio_path, window.location.origin).href)
+              : getSignedUrl(item.audio_path),
+            getPublicOrSignedCover(item.cover_path),
+          ]);
+          return { ...item, url, artwork };
+        } catch (error) { if (item.id === track.id) throw error; return null; }
+      }));
+      if (request !== token.current) return;
+      bindControls();
+      await controller.setQueue(resolved.filter((item) => item !== null), track.id);
+    } catch {
+      if (request === token.current) setResolveError('Não foi possível carregar o som. Tente novamente.');
+    } finally { if (request === token.current) setResolving(false); }
+  }, [controller, bindControls]);
 
-  const stop = useCallback(() => {
-    const el = audioRef.current;
-    if (el) {
-      el.pause();
-      el.currentTime = 0;
-    }
-    backgroundAudioService.stopAudio();
-    setCurrentTrackId(null);
-  }, []);
-
-  const setVolume = useCallback((v: number) => {
-    setVolumeState(v);
-    if (audioRef.current) audioRef.current.volume = v / 100;
-    backgroundAudioService.setVolume(v);
-  }, []);
-
-  return {
-    currentTrackId,
-    isPlaying,
-    isLoading,
-    volume,
-    play,
-    pause,
-    resume,
-    stop,
-    setVolume,
-  };
+  const stop = useCallback(() => { ++token.current; setResolving(false); controller.stop(); }, [controller]);
+  return { ...state, isLoading: state.isLoading || resolving, error: resolveError || state.error,
+    play, pause: controller.pause, resume: controller.resume, stop,
+    next: controller.next, previous: controller.previous, setVolume: controller.setVolume };
 };

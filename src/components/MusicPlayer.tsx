@@ -1,5 +1,6 @@
 import { trackStep } from '@/lib/funnel';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import BabySounds from '@/components/BabySounds';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +22,7 @@ import {
   Heart,
   Moon,
   Wind,
+  SkipBack, SkipForward,
 } from 'lucide-react';
 import { Slider } from '@/components/ui/slider';
 import { toast } from 'sonner';
@@ -119,7 +121,7 @@ const MusicPlayer = () => {
   const { isUSA } = useCountry();
   const [currentTrack, setCurrentTrack] = useState<Track | null>(() => {
     const persisted = backgroundAudioService.getState();
-    if (!persisted.currentVideoId) return null;
+    if (!persisted.currentVideoId || persisted.source !== 'youtube') return null;
     return {
       id: persisted.currentVideoId,
       title: persisted.title || 'Mamãe Zen Music',
@@ -145,6 +147,7 @@ const MusicPlayer = () => {
     resume,
     stop,
     resetPlayer,
+    next, previous,
     setVolume: setPlayerVolume,
   } = useYouTubeEmbed();
 
@@ -217,9 +220,21 @@ const MusicPlayer = () => {
     }
   };
 
+  const libraryTracks: Track[] = pinnedTracks.map((sound) => ({
+    id: sound.youtubeId, title: isUSA ? sound.nameEN : sound.name,
+    artist: isUSA ? sound.descriptionEN : sound.description,
+  }));
+  useEffect(() => {
+    if (!currentVideoId) { setCurrentTrack(null); return; }
+    const track = [...searchResults, ...libraryTracks].find((item) => item.id === currentVideoId);
+    if (track) setCurrentTrack(track);
+  }, [currentVideoId, searchResults, isUSA]);
+
   const playTrack = (track: Track) => {
     setCurrentTrack(track);
-    play(track.id, true, { title: track.title, artist: track.artist, artwork: track.thumbnail });
+    play(track.id, true, { title: track.title, artist: track.artist, artwork: track.thumbnail },
+      (searchResults.some((item) => item.id === track.id) ? searchResults : libraryTracks)
+        .map((item) => ({ ...item, artwork: item.thumbnail })));
     toast.success(`${texts.playing}: ${track.title}`);
   };
 
@@ -296,6 +311,8 @@ const MusicPlayer = () => {
   };
 
   return (
+    <div className="space-y-4">
+    <BabySounds />
     <Card className="overflow-hidden border border-border bg-card shadow-xl">
       {/* Header */}
       <div className="bg-gradient-to-b from-primary/10 to-transparent p-6 pb-4">
@@ -377,8 +394,8 @@ const MusicPlayer = () => {
             <Moon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <p className="text-xs text-foreground/90 leading-relaxed">
               {isUSA
-                ? 'Zen tip: lock your screen to keep listening. If it pauses, wake the screen (no need to unlock) and tap Play on the lock screen controls.'
-                : 'Dica Zen: pode apagar a tela. Se o som pausar, acenda a tela (sem desbloquear) e toque em Play no controle da tela de bloqueio.'}
+                ? 'YouTube may pause when the screen locks. Try Play on the lock-screen controls if available. For background audio, prefer the local soothing sounds above.'
+                : 'O YouTube pode pausar ao apagar a tela. Se o controle aparecer, tente retomar pelo Play. Para ouvir em segundo plano, prefira os Sons Calmantes acima.'}
             </p>
           </div>
         </div>
@@ -492,9 +509,11 @@ const MusicPlayer = () => {
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <Button size="icon" variant="ghost" onClick={handlePauseResume} className="h-10 w-10">
+                <Button size="icon" variant="ghost" onClick={previous} aria-label="Música anterior" className="h-8 w-8"><SkipBack className="w-4 h-4" /></Button>
+                <Button aria-label={isPlaying ? "Pausar música" : "Reproduzir música"} size="icon" variant="ghost" onClick={handlePauseResume} className="h-10 w-10">
                   {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 </Button>
+                <Button size="icon" variant="ghost" onClick={next} aria-label="Próxima música" className="h-8 w-8"><SkipForward className="w-4 h-4" /></Button>
                 <Button size="icon" variant="ghost" onClick={handleStop} className="h-10 w-10" aria-label={texts.stopped}>
                   <Square className="w-4 h-4" />
                 </Button>
@@ -538,6 +557,7 @@ const MusicPlayer = () => {
         </div>
       </div>
     </Card>
+    </div>
   );
 };
 

@@ -1,11 +1,14 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { backgroundAudioService } from '@/services/BackgroundAudioService';
+import logo from '@/assets/mamae-zen-logo.png';
 
 interface YouTubeMetadata {
   title?: string;
   artist?: string;
   artwork?: string;
 }
+
+export interface YouTubeQueueTrack extends YouTubeMetadata { id: string }
 
 interface YouTubeState {
   isPlaying: boolean;
@@ -77,8 +80,8 @@ const loadYouTubeApi = (): Promise<any> => {
 export const useYouTubeEmbed = () => {
   const persistedAudioState = backgroundAudioService.getState();
   const [state, setState] = useState<YouTubeState>({
-    isPlaying: persistedAudioState.isPlaying,
-    currentVideoId: persistedAudioState.currentVideoId,
+    isPlaying: persistedAudioState.source === 'youtube' && persistedAudioState.isPlaying,
+    currentVideoId: persistedAudioState.source === 'youtube' ? persistedAudioState.currentVideoId : null,
     volume: persistedAudioState.volume,
     isLoading: false,
   });
@@ -88,6 +91,17 @@ export const useYouTubeEmbed = () => {
   const volumeRef = useRef(state.volume);
   const userPausedRef = useRef(false);
   const playTokenRef = useRef(0);
+  const queueRef = useRef<YouTubeQueueTrack[]>([]);
+  const currentRef = useRef<YouTubeQueueTrack | null>(null);
+  const playRef = useRef<(id: string, visible?: boolean, metadata?: YouTubeMetadata, queue?: YouTubeQueueTrack[]) => Promise<void>>();
+  const advance = useCallback((direction: number) => {
+    const queue = queueRef.current;
+    if (!queue.length) return;
+    const index = queue.findIndex((track) => track.id === currentRef.current?.id);
+    const track = queue[(index + direction + queue.length) % queue.length];
+    void playRef.current?.(track.id, true, track, queue);
+  }, []);
+
   volumeRef.current = state.volume;
 
 
@@ -151,6 +165,8 @@ export const useYouTubeEmbed = () => {
   const attachControlHandlers = useCallback(() => {
     backgroundAudioService.setControlHandlers({
       play: () => {
+        userPausedRef.current = false;
+        backgroundAudioService.prepareYouTubeCompanion();
         try {
           ytPlayer?.unMute?.();
           ytPlayer?.playVideo?.();
@@ -165,23 +181,32 @@ export const useYouTubeEmbed = () => {
         } catch {
           /* noop */
         }
+        backgroundAudioService.pauseAudio();
         setState((prev) => ({ ...prev, isPlaying: false }));
       },
       stop: () => {
+        currentRef.current = null;
+        ++playTokenRef.current;
         userPausedRef.current = true;
         try {
           ytPlayer?.stopVideo?.();
         } catch {
           /* noop */
         }
+        backgroundAudioService.stopAudio();
         setState((prev) => ({ ...prev, isPlaying: false, currentVideoId: null, isLoading: false }));
       },
-
+      nexttrack: () => advance(1),
+      previoustrack: () => advance(-1),
     });
-  }, []);
+  }, [advance]);
 
   const play = useCallback(
-    async (videoId: string, _showVisible: boolean = true, metadata?: YouTubeMetadata) => {
+    async (videoId: string, _showVisible: boolean = true, metadata?: YouTubeMetadata, queue?: YouTubeQueueTrack[]) => {
+      backgroundAudioService.prepareYouTubeCompanion();
+      currentRef.current = { id: videoId, ...metadata, artwork: metadata?.artwork || logo };
+      if (queue?.length) queueRef.current = [...queue];
+      else if (!queueRef.current.some((item) => item.id === videoId)) queueRef.current = [currentRef.current];
       const token = ++playTokenRef.current; // "última ação vence"
       userPausedRef.current = false;
       setState((prev) => ({ ...prev, isLoading: true, currentVideoId: videoId }));
@@ -201,9 +226,9 @@ export const useYouTubeEmbed = () => {
           try { ytPlayer?.stopVideo?.(); } catch { /* noop */ }
           return;
         }
-        setState((prev) => ({ ...prev, isLoading: false, isPlaying: true }));
+        setState((prev) => ({ ...prev, isLoading: false }));
         attachControlHandlers();
-        backgroundAudioService.startAudio(videoId, metadata);
+
       };
 
       if (ytPlayer?.loadVideoById) {
@@ -228,8 +253,7 @@ export const useYouTubeEmbed = () => {
           playsinline: 1,
           rel: 0,
           modestbranding: 1,
-          loop: 1,
-          playlist: videoId,
+          loop: 0,
           enablejsapi: 1,
           origin: window.location.origin,
           fs: 1,
@@ -249,43 +273,34 @@ export const useYouTubeEmbed = () => {
           },
           onStateChange: (event: any) => {
             const YTState = window.YT?.PlayerState;
-            if (!YTState) return;
+            if (!YTState || !currentRef.current) return;
 
             if (event.data === YTState.PLAYING) {
               setState((prev) => ({ ...prev, isPlaying: true, isLoading: false }));
-              backgroundAudioService.resumeAudio();
+              const track = currentRef.current;
+              if (track) backgroundAudioService.startAudio(track.id, track);
             } else if (event.data === YTState.PAUSED) {
-              // O navegador/SO derrubou o áudio em background sem o usuário pedir:
-              // reenvia play em vez de aceitar a pausa.
-              if (typeof document !== 'undefined' && document.hidden && !userPausedRef.current) {
-                try {
-                  event.target.playVideo();
-                } catch {
-                  /* noop */
-                }
-                return;
-              }
               setState((prev) => ({ ...prev, isPlaying: false, isLoading: false }));
               backgroundAudioService.pauseAudio();
 
             } else if (event.data === YTState.BUFFERING) {
               setState((prev) => ({ ...prev, isLoading: true }));
             } else if (event.data === YTState.ENDED) {
-              try {
-                event.target.playVideo();
-              } catch {
-                /* noop */
-              }
+              advance(1);
             }
           },
           onError: () => {
-            setState((prev) => ({ ...prev, isLoading: false }));
+            if (!currentRef.current) return;
+            setState((prev) => ({ ...prev, isLoading: false, isPlaying: false }));
+            backgroundAudioService.pauseAudio();
           },
         },
       });
     },
-    [attachControlHandlers, syncHostPosition],
+    [attachControlHandlers, syncHostPosition, advance],
   );
+
+  playRef.current = play;
 
   const pause = useCallback(() => {
     userPausedRef.current = true;
@@ -301,6 +316,7 @@ export const useYouTubeEmbed = () => {
   const resume = useCallback(() => {
     if (!state.currentVideoId) return;
     userPausedRef.current = false;
+    backgroundAudioService.prepareYouTubeCompanion();
 
     try {
       ytPlayer?.unMute?.();
@@ -309,11 +325,11 @@ export const useYouTubeEmbed = () => {
     } catch {
       /* noop */
     }
-    backgroundAudioService.resumeAudio();
-    setState((prev) => ({ ...prev, isPlaying: true, isLoading: false }));
+    // PLAYING from YouTube, not the button click, confirms successful playback.
   }, [state.currentVideoId]);
 
   const stop = useCallback(() => {
+    currentRef.current = null;
     userPausedRef.current = true;
     playTokenRef.current += 1; // cancela qualquer play() ainda carregando
     try {
@@ -379,6 +395,8 @@ export const useYouTubeEmbed = () => {
     resume,
     stop,
     resetPlayer,
+    next: () => advance(1),
+    previous: () => advance(-1),
     setVolume,
   };
 };
