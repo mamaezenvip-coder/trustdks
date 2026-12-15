@@ -57,14 +57,21 @@ class BackgroundAudioService {
     }
   }
 
-  public startAudio(id: string, metadata?: AudioMetadata, source: 'native' | 'youtube' = 'youtube'): void {
-    this.state = { ...this.state, ...metadata, currentVideoId: id, source, isPlaying: true };
+  /** Publish controls during the user gesture without claiming the video is playing. */
+  public prepareAudio(id: string, metadata?: AudioMetadata, source: 'native' | 'youtube' = 'youtube'): void {
+    this.state = { ...this.state, title: metadata?.title, artist: metadata?.artist, artwork: metadata?.artwork, currentVideoId: id, source, isPlaying: false };
     const artwork = metadata?.artwork ? [{ src: metadata.artwork }] : [];
     const values = { title: metadata?.title || 'Mamãe Zen', artist: metadata?.artist || 'Mamãe Zen', album: 'Mamãe Zen', artwork };
     if ('mediaSession' in navigator && typeof MediaMetadata !== 'undefined') {
       navigator.mediaSession.metadata = new MediaMetadata(values);
     }
     if (Capacitor.isNativePlatform()) void MediaSession.setMetadata(values).catch(() => undefined);
+    this.setPlaybackState('paused');
+  }
+
+  public startAudio(id: string, metadata?: AudioMetadata, source: 'native' | 'youtube' = 'youtube'): void {
+    this.prepareAudio(id, metadata, source);
+    this.state.isPlaying = true;
     this.setPlaybackState('playing');
   }
 

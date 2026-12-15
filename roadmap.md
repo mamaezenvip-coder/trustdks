@@ -24,3 +24,8 @@
 - [ ] Keep one audio element and an event-driven queue for local sounds; synchronize playback and media controls.
 - [ ] Add YouTube previous/next and an optional media companion without promising background playback.
 - [ ] Exercise queue rules, playback errors and both players; native Android/iOS lock-screen verification needs real devices.
+
+## YouTube search media controls
+- [x] Register selected-track metadata and media handlers immediately, keeping playback state event-driven and local sounds unchanged.
+- [x] Verify metadata before YouTube readiness and play/pause/adjacent-track commands in the running app (YouTube simulated); nine audio tests passed.
+- [ ] Confirm the card and continued YouTube audio with the screen locked — requires the user's physical phone.

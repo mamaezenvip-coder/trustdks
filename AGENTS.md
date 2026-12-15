@@ -15,3 +15,4 @@
 - Use BackgroundAudioService's single audio element for local playback and the best-effort YouTube companion; stop the previous owner before switching sources to avoid ghost audio.
 - Keep the resolved local queue and ended transitions in PersistentAudioPlayer, outside React; media handlers select real adjacent tracks and playback state follows player events, not keep-alive timers.
 - Never describe Media Session, silent audio or screen wake locks as a guarantee of YouTube background playback; native mobile battery and browser restrictions still require real-device checks.
+- Publish YouTube metadata and control handlers synchronously on track selection; only player events confirm playing, so a pending iframe does not leave stale controls or fake playback.

@@ -207,9 +207,13 @@ export const useYouTubeEmbed = () => {
       currentRef.current = { id: videoId, ...metadata, artwork: metadata?.artwork || logo };
       if (queue?.length) queueRef.current = [...queue];
       else if (!queueRef.current.some((item) => item.id === videoId)) queueRef.current = [currentRef.current];
+      // Register metadata and controls in the click, before loading the iframe API.
+      // Only YouTube's PLAYING event may confirm actual playback.
+      backgroundAudioService.prepareAudio(videoId, currentRef.current);
+      attachControlHandlers();
       const token = ++playTokenRef.current; // "última ação vence"
       userPausedRef.current = false;
-      setState((prev) => ({ ...prev, isLoading: true, currentVideoId: videoId }));
+      setState((prev) => ({ ...prev, isPlaying: false, isLoading: true, currentVideoId: videoId }));
       getHost();
       syncHostPosition();
 
@@ -262,6 +266,7 @@ export const useYouTubeEmbed = () => {
         },
         events: {
           onReady: (event: any) => {
+            if (token !== playTokenRef.current || !currentRef.current) return;
             try {
               event.target.unMute();
               event.target.setVolume(volumeRef.current);

@@ -41,3 +41,21 @@ test('YouTube companion reuses one audio element and stops previous local owner'
   expect(audio.paused).toBe(true);
   expect(service.getState().isPlaying).toBe(false);
 });
+
+test('YouTube metadata is available before playback and does not claim playing', () => {
+  service.stopAudio();
+  service.prepareAudio('searched-one', { title: 'Música pesquisada', artist: 'Artista', artwork: 'https://example.org/cover.jpg' });
+  expect(mediaSession.metadata.title).toBe('Música pesquisada');
+  expect(mediaSession.metadata.artist).toBe('Artista');
+  expect(mediaSession.metadata.artwork[0].src).toBe('https://example.org/cover.jpg');
+  expect(service.getState().currentVideoId).toBe('searched-one');
+  expect(service.getState().source).toBe('youtube');
+  expect(service.getState().isPlaying).toBe(false);
+  expect(mediaSession.playbackState).toBe('paused');
+  service.startAudio('searched-one', { title: 'Música pesquisada' });
+  expect(mediaSession.playbackState).toBe('playing');
+  service.prepareAudio('searched-two', { title: 'Próxima música' });
+  expect(mediaSession.metadata.title).toBe('Próxima música');
+  expect(mediaSession.metadata.artwork).toEqual([]);
+  expect(mediaSession.playbackState).toBe('paused');
+});
