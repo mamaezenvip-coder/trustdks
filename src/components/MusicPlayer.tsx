@@ -1,6 +1,5 @@
 import { trackStep } from '@/lib/funnel';
 import { useEffect, useState } from 'react';
-import BabySounds from '@/components/BabySounds';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -312,7 +311,47 @@ const MusicPlayer = () => {
 
   return (
     <div className="space-y-4">
-    <BabySounds />
+    <Card className="border border-border bg-card p-4">
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-foreground/80 mb-2">{texts.relaxingSounds}</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {pinnedTracks.map((sound) => {
+                  const Icon = sound.icon;
+                  const active = currentVideoId === sound.youtubeId;
+                  return (
+                    <button
+                      key={sound.id}
+                      onClick={() => handlePinnedSelect(sound)}
+                      disabled={isLoading}
+                      className={`relative p-4 rounded-xl transition-all duration-300 text-left border ${
+                        active
+                          ? 'bg-primary/15 border-primary/50 shadow-[var(--shadow-glow-pink)]'
+                          : 'bg-muted/40 border-border hover:bg-muted/70'
+                      }`}
+                    >
+                      <div className="flex flex-col gap-2">
+                        {isLoading && active ? (
+                          <Loader2 className="w-7 h-7 text-primary animate-spin" />
+                        ) : (
+                          <Icon className={`w-7 h-7 ${active ? 'text-primary' : 'text-foreground/80'}`} />
+                        )}
+                        <div>
+                          <p className="font-semibold text-foreground text-sm leading-tight">
+                            {isUSA ? sound.nameEN : sound.name}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground mt-0.5">{sound.quality}</p>
+                        </div>
+                      </div>
+                      {active && isPlaying && (
+                        <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary animate-pulse" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+    </Card>
     <Card className="overflow-hidden border border-border bg-card shadow-xl">
       {/* Header */}
       <div className="bg-gradient-to-b from-primary/10 to-transparent p-6 pb-4">
@@ -394,8 +433,8 @@ const MusicPlayer = () => {
             <Moon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <p className="text-xs text-foreground/90 leading-relaxed">
               {isUSA
-                ? 'YouTube may pause when the screen locks. Try Play on the lock-screen controls if available. For background audio, prefer the local soothing sounds above.'
-                : 'O YouTube pode pausar ao apagar a tela. Se o controle aparecer, tente retomar pelo Play. Para ouvir em segundo plano, prefira os Sons Calmantes acima.'}
+                ? 'These tracks play through YouTube and may pause when the screen locks. If controls appear, you can try resuming with Play.'
+                : 'Estas faixas tocam pelo YouTube e podem pausar ao apagar a tela. Se o controle aparecer, você pode tentar retomar pelo Play.'}
             </p>
           </div>
         </div>
@@ -406,47 +445,8 @@ const MusicPlayer = () => {
 
       {/* Content Area */}
       <div className="p-4 pt-2">
-        <ScrollArea className="h-[280px] pr-2">
-          {view === 'library' ? (
-            <div className="space-y-3">
-              <h3 className="text-sm font-semibold text-foreground/80 mb-2">{texts.relaxingSounds}</h3>
-              <div className="grid grid-cols-2 gap-2">
-                {pinnedTracks.map((sound) => {
-                  const Icon = sound.icon;
-                  const active = currentVideoId === sound.youtubeId;
-                  return (
-                    <button
-                      key={sound.id}
-                      onClick={() => handlePinnedSelect(sound)}
-                      disabled={isLoading}
-                      className={`relative p-4 rounded-xl transition-all duration-300 text-left border ${
-                        active
-                          ? 'bg-primary/15 border-primary/50 shadow-[var(--shadow-glow-pink)]'
-                          : 'bg-muted/40 border-border hover:bg-muted/70'
-                      }`}
-                    >
-                      <div className="flex flex-col gap-2">
-                        {isLoading && active ? (
-                          <Loader2 className="w-7 h-7 text-primary animate-spin" />
-                        ) : (
-                          <Icon className={`w-7 h-7 ${active ? 'text-primary' : 'text-foreground/80'}`} />
-                        )}
-                        <div>
-                          <p className="font-semibold text-foreground text-sm leading-tight">
-                            {isUSA ? sound.nameEN : sound.name}
-                          </p>
-                          <p className="text-[11px] text-muted-foreground mt-0.5">{sound.quality}</p>
-                        </div>
-                      </div>
-                      {active && isPlaying && (
-                        <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary animate-pulse" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ) : searchResults.length > 0 ? (
+        {view === 'search' && <ScrollArea className="h-[280px] pr-2">
+          {searchResults.length > 0 ? (
             <div className="space-y-2">
               <h3 className="text-sm font-semibold text-foreground/80 mb-2">
                 {texts.resultsFor} "{searchQuery}"
@@ -493,7 +493,7 @@ const MusicPlayer = () => {
               <p className="text-xs text-muted-foreground mt-1">{texts.premium}</p>
             </div>
           )}
-        </ScrollArea>
+        </ScrollArea>}
 
         {/* Player Controls */}
         {currentTrack && (

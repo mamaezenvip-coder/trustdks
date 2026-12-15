@@ -16,3 +16,5 @@
 - Keep the resolved local queue and ended transitions in PersistentAudioPlayer, outside React; media handlers select real adjacent tracks and playback state follows player events, not keep-alive timers.
 - Never describe Media Session, silent audio or screen wake locks as a guarantee of YouTube background playback; native mobile battery and browser restrictions still require real-device checks.
 - Publish YouTube metadata and control handlers synchronously on track selection; only player events confirm playing, so a pending iframe does not leave stale controls or fake playback.
+
+- Keep the six YouTube library tracks in the upper music card; do not render the rejected built-in rain/brown-noise card or imply that layout changes convert YouTube into native audio.

@@ -29,3 +29,7 @@
 - [x] Register selected-track metadata and media handlers immediately, keeping playback state event-driven and local sounds unchanged.
 - [x] Verify metadata before YouTube readiness and play/pause/adjacent-track commands in the running app (YouTube simulated); nine audio tests passed.
 - [ ] Confirm the card and continued YouTube audio with the screen locked — requires the user's physical phone.
+
+## Music library presentation
+- [x] Move the six existing library tracks to the upper card and remove the two rejected built-in sounds from the music screen.
+- [x] Verify six library tracks at the top, absence of rejected sounds, search and simulated YouTube media controls in the running app.
