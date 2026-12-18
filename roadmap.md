@@ -33,3 +33,8 @@
 ## Music library presentation
 - [x] Move the six existing library tracks to the upper card and remove the two rejected built-in sounds from the music screen.
 - [x] Verify six library tracks at the top, absence of rejected sounds, search and simulated YouTube media controls in the running app.
+
+## Entry presentation
+- [ ] Explain the four practical solutions with current screenshots; preserve brand colors, account access and trial rules.
+- [ ] Create the user-selected short opening video, with still fallback and reduced-motion support.
+- [ ] Verify mobile/desktop presentation, account modes and unchanged trial entry.

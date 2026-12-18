@@ -7,10 +7,11 @@ import {useCountry} from'@/contexts/CountryContext';
 import {supabase} from'@/integrations/supabase/client';
 import {Button} from'@/components/ui/button';
 import {Input} from'@/components/ui/input';
-import {Shield, Key, Loader2, Mail, Lock, UserPlus, LogIn, Eye, EyeOff, Siren, Pill, Music} from'lucide-react';
+import {Shield, Key, Loader2, Mail, Lock, UserPlus, LogIn, Eye, EyeOff, ArrowRight, MapPin, Music, HeartPulse, CalendarDays} from'lucide-react';
 import mamaeZenLogo from'@/assets/mamae-zen-logo.png';
 import {toast} from'sonner';
-import welcomeImage from '@/assets/pg-calming.jpg';
+import welcomeImage from '@/assets/entry-mother-baby.webp.asset.json';
+import EntryFeatures from '@/components/EntryFeatures';
 
 import {checkRateLimit} from'@/utils/rateLimiter';
 import HumanCheck from'@/components/HumanCheck';
@@ -224,37 +225,46 @@ const Login = () => {
 }
 
  return (
- <div className="healthtech min-h-screen bg-background text-foreground">
- <div className="mx-auto w-full max-w-lg px-6 pb-8">
- <header className="pt-6">
- <div className="flex items-center gap-3 mb-5">
+ <div className="healthtech entry-page min-h-screen bg-background text-foreground">
+ <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 pb-8">
+ <header className="flex items-center justify-between gap-4 py-5 border-b border-border">
+ <div className="flex items-center gap-3">
  <img src={mamaeZenLogo} alt="" className="w-10 h-10 rounded-lg object-cover"/>
  <div><p className="font-semibold text-lg">Mamãe Zen</p><p className="text-xs text-muted-foreground">Cuidado que acompanha você</p></div>
  </div>
- <div className="relative overflow-hidden aspect-[16/10] -mx-6">
- <img src={welcomeImage} alt="Mãe acolhendo seu bebê adormecido" className="w-full h-full object-cover" fetchPriority="high"/>
- <div className="absolute inset-0 healthtech-photo-fade"/>
- </div>
- <div className="relative -mt-3">
- <p className="text-xs font-medium text-primary mb-3">Para os pequenos e grandes momentos</p>
- <h1 className="text-[30px] leading-[1.2] font-semibold">{isUSA ? 'Care, calm and guidance for every stage of your baby’s life.' : 'Cuidado, calma e orientação segura para cada fase do seu bebê.'}</h1>
- <p className="mt-4 text-sm leading-6 text-muted-foreground">{isUSA ? 'Find nearby hospitals in one tap, explore medication information and soothe your baby with sleep sounds.' : 'Encontre hospitais próximos em um toque, consulte informações sobre medicamentos e acalme o sono do seu bebê com sons sem anúncios.'}</p>
- <Button onClick={()=>{startGuestTrial(); navigate('/');}} className="mt-6 w-full min-h-12 h-auto py-3 text-base font-semibold">{isUSA ? 'Start for Free' : 'Começar Gratuitamente'}</Button>
- <p className="mt-3 text-center text-xs text-muted-foreground">{isUSA ? '30 minutes of full access · No account or card required' : '30 minutos de acesso completo · Sem cadastro ou cartão'}</p>
- <Button variant="link" className="w-full mt-1 text-sm text-foreground whitespace-normal" onClick={()=>{setShowAuth(true); setMode('login'); setTimeout(()=>document.getElementById('account-access')?.scrollIntoView({behavior:'smooth', block:'start'}),0);}}>{isUSA ? 'Already subscribed — Sign in' : 'Já tenho uma assinatura — Entrar'}</Button>
- </div>
+ <Button variant="ghost" className="shrink-0 text-sm" onClick={()=>{setShowAuth(true); setMode('login'); setTimeout(()=>document.getElementById('account-access')?.scrollIntoView({behavior:'smooth', block:'start'}),0);}}>{isUSA ? 'Sign in' : 'Entrar'}</Button>
  </header>
- <section className="mt-7 border-t border-border pt-6" aria-label="Recursos do Mamãe Zen">
- {[
- {icon:Siren, title:'Hospitais por perto', text:'Localização, telefones e rotas para chegar até uma unidade.'},
- {icon:Pill, title:'Informação para cuidar melhor', text:'Guias de sintomas e medicamentos para apoiar suas dúvidas.'},
- {icon:Music, title:'Mais calma na hora do sono', text:'Cantigas e sons para acompanhar a rotina do seu bebê.'},
- ].map(({icon:Icon,title,text})=><div key={title} className="flex gap-4 py-3"><Icon className="w-5 h-5 mt-1 shrink-0 text-primary"/><div><h2 className="text-sm font-semibold">{title}</h2><p className="mt-1 text-sm leading-5 text-muted-foreground">{text}</p></div></div>)}
- <p className="text-xs leading-5 text-muted-foreground mt-4">Informações educativas. O Mamãe Zen não substitui avaliação, diagnóstico ou prescrição médica.</p>
+ <main>
+ <section className="grid md:grid-cols-2 gap-5 md:gap-10 items-center pt-7 sm:pt-12 pb-8" aria-label="Conheça o Mamãe Zen">
+ <div className="order-2 md:order-1">
+ <p className="text-[11px] font-semibold tracking-[0.14em] text-primary mb-4">DA GRAVIDEZ AO DIA A DIA COM SEU BEBÊ</p>
+ <h1 className="text-[32px] sm:text-5xl leading-[1.12] font-semibold tracking-tight">Cuidar, aprender e brincar.<br/><span className="text-primary">Tudo no Mamãe Zen.</span></h1>
+ <p className="mt-5 text-base leading-7 text-muted-foreground">Uma plataforma multifuncional para acompanhar você da gravidez ao desenvolvimento da criança: encontre atendimento, entenda os primeiros cuidados, organize a rotina e compartilhe momentos de diversão.</p>
+ <Button onClick={()=>{startGuestTrial(); navigate('/');}} className="mt-6 w-full sm:w-auto min-h-12 h-auto px-7 py-3 text-base font-semibold gap-3">{isUSA ? 'Start for Free' : 'Começar Gratuitamente'}<ArrowRight className="w-4 h-4"/></Button>
+ <p className="mt-3 text-xs leading-5 text-muted-foreground">30 minutos para explorar · Sem cadastro ou cartão</p>
+ <a href="#platform-features" className="inline-flex items-center gap-2 mt-5 text-sm underline underline-offset-4 text-foreground">Veja como cada ferramenta ajuda<ArrowRight className="w-3 h-3"/></a>
+ </div>
+ <div className="relative order-1 md:order-2 overflow-hidden rounded-2xl aspect-[3/2] md:aspect-[4/5] bg-card border border-border">
+ <img src={welcomeImage.url} alt="Mãe e bebê compartilhando um momento de afeto" width="1200" height="800" className="w-full h-full object-cover object-[65%_center]" fetchPriority="high"/>
+ <div className="absolute inset-0 entry-photo-fade pointer-events-none"/>
+ <p className="absolute bottom-5 left-5 right-5 text-sm font-medium">Cada fase traz descobertas.<br/><span className="text-foreground/80 font-normal">Você não precisa encontrar tudo sozinha.</span></p>
+ </div>
  </section>
+ <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-4 border-y border-border py-5">
+ {[[MapPin,'Hospitais e rotas'],[Music,'Músicas e vídeos'],[HeartPulse,'Primeiros cuidados'],[CalendarDays,'Gravidez e rotina']].map(([Icon,label])=>{const FeatureIcon=Icon as typeof MapPin;return <div key={String(label)} className="flex gap-2.5 items-center text-xs sm:text-sm"><FeatureIcon className="w-4 h-4 shrink-0 text-primary"/>{String(label)}</div>;})}
+ </div>
+ <EntryFeatures />
+ <section aria-labelledby="try-title" className="rounded-2xl border border-primary/30 bg-card p-6 sm:p-10 text-center">
+ <p className="text-xs font-semibold tracking-[0.14em] text-primary mb-3">CONHEÇA ANTES DE DECIDIR</p>
+ <h2 id="try-title" className="text-2xl sm:text-3xl font-semibold tracking-tight">Veja o que faz sentido para a sua família.</h2>
+ <p className="mx-auto max-w-xl mt-4 text-sm leading-7 text-muted-foreground">Explore os recursos por 30 minutos sem cadastro e sem pagamento. Ao terminar, você pode criar sua conta para continuar com 7 dias grátis. Depois, escolha se deseja um plano pago.</p>
+ <Button onClick={()=>{startGuestTrial(); navigate('/');}} className="mt-5 min-h-12 w-full sm:w-auto px-7 gap-2">Experimentar o Mamãe Zen<ArrowRight className="w-4 h-4"/></Button>
+ <p className="mt-4 text-xs leading-5 text-muted-foreground">Apoio educativo e ferramentas de organização. Não substitui avaliação, diagnóstico ou prescrição médica.</p>
+ </section>
+ </main>
  {showAuth && <section id="account-access" className="pt-8 scroll-mt-5">
  {/* Auth card */}
- <div className="w-full max-w-sm">
+ <div className="w-full max-w-sm mx-auto rounded-2xl border border-border bg-card p-5 sm:p-6">
  <div className="space-y-5">
  
  {/* Card header */}

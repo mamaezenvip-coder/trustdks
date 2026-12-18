@@ -152,6 +152,14 @@ All colors MUST be HSL.
 }
 .healthtech button { letter-spacing: 0; }
 
+.entry-page {
+  --background: 0 0% 0%;
+  --primary: 330 100% 58%;
+}
+.entry-photo-fade {
+  background: linear-gradient(to bottom, transparent 45%, hsl(var(--background) / 0.88) 100%);
+}
+
 .healthtech {
   --pix-qr-background: 0 0% 100%;
   --pix-qr-foreground: 0 0% 0%;
