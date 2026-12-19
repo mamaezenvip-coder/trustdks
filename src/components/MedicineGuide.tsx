@@ -1,259 +1,41 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Pill, Baby, Heart, Stethoscope, AlertTriangle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { useCountry } from "@/contexts/CountryContext";
-import { medicineDataBR, medicineDataUSA } from "@/data/medicineData";
+import { useSearchParams } from 'react-router-dom';
+import { Pill, Baby, Heart, ShieldCheck, Phone, ArrowUpRight, ClipboardList, AlertTriangle, Search } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useCountry } from '@/contexts/CountryContext';
+import { medicineDataBR, medicineDataUSA } from '@/data/medicineData';
+import consultation from '@/assets/medicine-consultation.webp.asset.json';
 
-import medHero from "@/assets/med-hero.jpg";
-import medBaby from "@/assets/med-baby.jpg";
-import medMom from "@/assets/med-mom.jpg";
-import medConditions from "@/assets/med-conditions.jpg";
-
-interface SectionImageProps {
-  src: string;
-  alt: string;
-}
-
-const SectionImage = ({ src, alt }: SectionImageProps) => (
-  <div className="relative h-36 w-full overflow-hidden rounded-xl border border-primary/30 mb-3">
-    <img
-      src={src}
-      alt={alt}
-      loading="lazy"
-      width={1024}
-      height={576}
-      className="h-full w-full object-cover"
-    />
-    <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
-  </div>
-);
-
-const MedicineGuide = () => {
+const BULAS = 'https://www.gov.br/anvisa/pt-br/sistemas/bulario-eletronico';
+export default function MedicineGuide() {
   const { isUSA } = useCountry();
+  const [params, setParams] = useSearchParams();
+  const section = ['baby', 'mom', 'conditions'].includes(params.get('care') || '') ? params.get('care')! : 'baby';
+  const search = params.get('medicine-search') || '';
+  const update = (key: string, value: string) => setParams(previous => { const next = new URLSearchParams(previous); value ? next.set(key, value) : next.delete(key); return next; }, { replace: true });
   const data = isUSA ? medicineDataUSA : medicineDataBR;
-  const { babyMedicines, momMedicines, commonConditions } = data;
-
-  return (
-    <div className="space-y-5">
-      {/* Cabeçalho com imagem */}
-      <Card className="overflow-hidden border-2 border-primary/40 bg-card">
-        <div className="relative h-40 w-full">
-          <img
-            src={medHero}
-            alt={isUSA ? "Baby medicine essentials" : "Itens essenciais de medicamentos para bebê"}
-            width={1024}
-            height={512}
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent" />
-          <div className="absolute bottom-3 left-4 right-4 flex items-center gap-2">
-            <Pill className="h-6 w-6 text-primary" />
-            <h2 className="text-xl font-extrabold text-primary drop-shadow-[0_0_12px_hsl(var(--primary)/0.5)]">
-              {isUSA ? "Medicine Guide" : "Guia de Medicamentos"}
-            </h2>
-          </div>
-        </div>
-        <CardContent className="p-4 pt-3">
-          <div className="flex items-start gap-2 rounded-xl border border-primary/50 bg-primary/10 p-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-            <p className="text-sm font-semibold leading-relaxed text-foreground">
-              {isUSA
-                ? "WARNING: Always consult a pediatrician before giving any medication to your baby"
-                : "ATENÇÃO: Sempre consulte um pediatra antes de administrar qualquer medicamento ao seu bebê"}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Medicamentos para Bebês */}
-      <Card>
-        <CardHeader className="pb-2">
-          <SectionImage
-            src={medBaby}
-            alt={isUSA ? "Baby medicines" : "Medicamentos para o bebê"}
-          />
-          <div className="flex items-center gap-2">
-            <Baby className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">
-              {isUSA ? "Baby Medicines" : "Medicamentos para o Bebê"}
-            </CardTitle>
-          </div>
-          <CardDescription className="text-sm text-muted-foreground">
-            {isUSA
-              ? "Dosage, warnings and risks for each medicine"
-              : "Dosagem, cuidados e riscos de cada medicamento"}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-4 pt-0">
-          <Accordion type="single" collapsible className="w-full">
-            {babyMedicines.map((med, index) => (
-              <AccordionItem key={index} value={`baby-med-${index}`}>
-                <AccordionTrigger className="py-3 text-base hover:no-underline">
-                  <div className="flex flex-wrap items-center gap-2 text-left">
-                    <Pill className="h-5 w-5 shrink-0 text-primary" />
-                    <span className="font-bold">{med.name}</span>
-                    <Badge variant="outline" className="border-primary/40 px-2 py-0 text-xs text-primary">
-                      {med.age}
-                    </Badge>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="space-y-3 pb-4 text-sm leading-relaxed">
-                  <div>
-                    <p className="font-bold text-primary">{isUSA ? "What it's for:" : "Para que serve:"}</p>
-                    <p className="text-foreground">{med.use}</p>
-                  </div>
-                  <div>
-                    <p className="font-bold text-primary">{isUSA ? "Dosage:" : "Dosagem:"}</p>
-                    <p className="text-foreground">{med.dosage}</p>
-                  </div>
-                  <div className="rounded-xl border border-primary/30 bg-primary/10 p-3">
-                    <p className="font-bold text-foreground">{isUSA ? "Important:" : "Importante:"}</p>
-                    <p className="text-foreground/85">{med.warning}</p>
-                  </div>
-                  {med.risks && (
-                    <div className="rounded-xl border border-primary/50 bg-primary/10 p-3">
-                      <p className="font-bold text-primary">
-                        {isUSA ? "Risks if misused:" : "Riscos se usado errado:"}
-                      </p>
-                      <p className="text-foreground/85">{med.risks}</p>
-                    </div>
-                  )}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </CardContent>
-      </Card>
-
-      {/* Medicamentos para Mamãe */}
-      <Card>
-        <CardHeader className="pb-2">
-          <SectionImage
-            src={medMom}
-            alt={isUSA ? "Mom's medicines" : "Medicamentos para a mamãe"}
-          />
-          <div className="flex items-center gap-2">
-            <Heart className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">
-              {isUSA ? "Mom's Medicines" : "Medicamentos para a Mamãe"}
-            </CardTitle>
-          </div>
-          <CardDescription className="text-sm text-muted-foreground">
-            {isUSA
-              ? "Safe medicines during breastfeeding"
-              : "Medicamentos seguros durante a amamentação"}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-4 pt-0">
-          <Accordion type="single" collapsible className="w-full">
-            {momMedicines.map((med, index) => (
-              <AccordionItem key={index} value={`mom-med-${index}`}>
-                <AccordionTrigger className="py-3 text-base hover:no-underline">
-                  <div className="flex flex-wrap items-center gap-2 text-left">
-                    <Pill className="h-5 w-5 shrink-0 text-primary" />
-                    <span className="font-bold">{med.name}</span>
-                    {med.safe ? (
-                      <Badge className="bg-primary px-2 py-0 text-xs text-primary-foreground">
-                        {isUSA ? "Safe" : "Seguro"}
-                      </Badge>
-                    ) : (
-                      <Badge
-                        variant="outline"
-                        className="border-primary/60 bg-primary/10 px-2 py-0 text-xs text-primary"
-                      >
-                        {isUSA ? "Caution" : "Cuidado"}
-                      </Badge>
-                    )}
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="space-y-3 pb-4 text-sm leading-relaxed">
-                  <div>
-                    <p className="font-bold text-primary">{isUSA ? "What it's for:" : "Para que serve:"}</p>
-                    <p className="text-foreground">{med.use}</p>
-                  </div>
-                  <div>
-                    <p className="font-bold text-primary">{isUSA ? "Dosage:" : "Dosagem:"}</p>
-                    <p className="text-foreground">{med.dosage}</p>
-                  </div>
-                  <div className="rounded-xl border border-primary/30 bg-primary/10 p-3">
-                    <p className="font-bold text-foreground">{isUSA ? "Important:" : "Importante:"}</p>
-                    <p className="text-foreground/85">{med.warning}</p>
-                  </div>
-                  {med.risks && (
-                    <div className="rounded-xl border border-primary/50 bg-primary/10 p-3">
-                      <p className="font-bold text-primary">
-                        {isUSA ? "Risks if misused:" : "Riscos se usado errado:"}
-                      </p>
-                      <p className="text-foreground/85">{med.risks}</p>
-                    </div>
-                  )}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </CardContent>
-      </Card>
-
-      {/* Doenças Comuns */}
-      <Card>
-        <CardHeader className="pb-2">
-          <SectionImage
-            src={medConditions}
-            alt={isUSA ? "Common conditions" : "Condições comuns"}
-          />
-          <div className="flex items-center gap-2">
-            <Stethoscope className="h-5 w-5 text-primary" />
-            <CardTitle className="text-lg">
-              {isUSA ? "Common Conditions & Illnesses" : "Condições e Doenças Comuns"}
-            </CardTitle>
-          </div>
-          <CardDescription className="text-sm text-muted-foreground">
-            {isUSA
-              ? "How to identify and treat common problems"
-              : "Como identificar e tratar problemas comuns"}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-4 pt-0">
-          <Accordion type="single" collapsible className="w-full">
-            {commonConditions.map((item, index) => (
-              <AccordionItem key={index} value={`condition-${index}`}>
-                <AccordionTrigger className="py-3 text-base hover:no-underline">
-                  <span className="text-left font-bold">{item.condition}</span>
-                </AccordionTrigger>
-                <AccordionContent className="space-y-3 pb-4 text-sm leading-relaxed">
-                  <div>
-                    <p className="font-bold text-primary">{isUSA ? "Symptoms:" : "Sintomas:"}</p>
-                    <p className="text-foreground">{item.symptoms}</p>
-                  </div>
-                  <div>
-                    <p className="font-bold text-primary">
-                      {isUSA ? "Home treatment:" : "Tratamento em casa:"}
-                    </p>
-                    <p className="text-foreground">{item.treatment}</p>
-                  </div>
-                  <div className="rounded-xl border border-primary/30 bg-primary/10 p-3">
-                    <p className="font-bold text-foreground">
-                      {isUSA ? "When to see a doctor:" : "Quando procurar médico:"}
-                    </p>
-                    <p className="text-foreground/85">{item.when}</p>
-                  </div>
-                  {item.risks && (
-                    <div className="rounded-xl border border-primary/50 bg-primary/10 p-3">
-                      <p className="font-bold text-primary">
-                        {isUSA ? "SERIOUS RISKS:" : "RISCOS GRAVES:"}
-                      </p>
-                      <p className="text-foreground/85">{item.risks}</p>
-                    </div>
-                  )}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </CardContent>
-      </Card>
-    </div>
-  );
-};
-
-export default MedicineGuide;
+  const medicines = section === 'mom' ? data.momMedicines : data.babyMedicines;
+  const match = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(search.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+  const filtered = medicines.filter(med => match(`${med.name} ${med.use}`));
+  const conditions = data.commonConditions.filter(item => match(item.condition));
+  return <section aria-label={isUSA ? 'Medicine guide' : 'Guia de medicamentos'} className="space-y-5 pb-6">
+    <Card className="overflow-hidden border-primary/20">
+      <div className="relative h-52 sm:h-64">
+        <img src={consultation.url} alt={isUSA ? 'Illustrative pharmacy consultation' : 'Cena ilustrativa de orientação farmacêutica'} width={2720} height={1530} className="h-full w-full object-cover object-[65%_center]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+        <div className="absolute inset-x-5 bottom-5"><p className="mb-2 text-xs tracking-widest uppercase text-primary">{isUSA ? 'Information for better care' : 'Informação para cuidar melhor'}</p><h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">{isUSA ? 'Medicine Guide' : 'Guia de Medicamentos'}</h2></div>
+      </div>
+      <CardContent className="p-5 space-y-4"><p className="text-sm leading-6 text-muted-foreground">{isUSA ? 'Understand common uses and precautions, and prepare questions for your healthcare professional.' : 'Entenda usos e cuidados, consulte fontes oficiais e saiba o que perguntar ao pediatra ou farmacêutico.'}</p><div className="flex gap-3 rounded-xl bg-primary/5 border border-primary/20 p-4"><ShieldCheck className="w-5 h-5 shrink-0 text-primary" /><p className="text-sm leading-6">{isUSA ? 'Educational information, not a prescription. No automatic doses or treatment recommendations. Age alone does not determine whether a medicine is appropriate.' : 'Conteúdo educativo, não uma prescrição. Sem doses automáticas ou indicação de tratamento. A idade, sozinha, não determina se um medicamento é adequado.'}</p></div></CardContent>
+    </Card>
+    <div className="rounded-xl border border-primary/25 p-4 space-y-3"><div className="flex gap-2 items-center"><AlertTriangle className="w-4 h-4 text-primary" /><h3 className="font-semibold text-sm">{isUSA ? 'When not to wait' : 'Quando não esperar'}</h3></div><p className="text-sm leading-6 text-muted-foreground">{isUSA ? 'Under 3 months with a temperature of 38°C (100.4°F) or higher: seek medical care immediately. Breathing difficulty, blue lips, seizure or unresponsiveness require emergency help.' : 'Bebê com menos de 3 meses e temperatura de 38 °C ou mais: procure atendimento imediatamente. Dificuldade para respirar, lábios arroxeados, convulsão ou falta de resposta exigem ajuda de emergência.'}</p><div className="grid gap-2 sm:grid-cols-2"><Button asChild className="min-h-12"><a href={isUSA ? 'tel:911' : 'tel:192'}><Phone className="w-4 h-4 mr-2" />{isUSA ? 'Emergency · 911' : 'SAMU · 192'}</a></Button>{!isUSA && <Button asChild variant="outline" className="min-h-12 whitespace-normal"><a href="tel:08007226001"><Phone className="w-4 h-4 mr-2 shrink-0" />Disque-Intoxicação</a></Button>}</div>{!isUSA && <p className="text-xs text-muted-foreground">Suspeita de intoxicação ou dose errada: 0800 722 6001.</p>}</div>
+    <div className="grid grid-cols-3 gap-2" aria-label={isUSA ? 'Guide categories' : 'Categorias do guia'}>{([{id:'baby',icon:Baby,label:isUSA?'Baby':'Bebê'}, {id:'mom',icon:Heart,label:isUSA?'Mother':'Mamãe'}, {id:'conditions',icon:ShieldCheck,label:isUSA?'Symptoms':'Sintomas'}]).map(({id,icon:Icon,label}) => <Button key={id} variant={section===id?'default':'outline'} aria-pressed={section===id} className="h-auto min-h-14 flex-col gap-1 px-2" onClick={()=>{setParams(previous=>{const next=new URLSearchParams(previous);next.set('care',id);next.delete('medicine-search');return next;},{replace:true});}}><Icon className="w-4 h-4" />{label}</Button>)}</div>
+    <div className="relative"><Search className="absolute left-3 top-3.5 w-4 h-4 text-muted-foreground" /><Input aria-label={isUSA ? 'Search this category' : 'Buscar nesta categoria'} placeholder={isUSA ? 'Search name or topic' : 'Buscar nome ou assunto'} value={search} onChange={e=>update('medicine-search',e.target.value)} className="pl-10 h-12 border-primary/20" /></div>
+    <div><h3 className="font-semibold text-lg">{section==='conditions'?(isUSA?'What to observe':'O que observar'):section==='mom'?(isUSA?'Medicines & breastfeeding':'Medicamentos e amamentação'):(isUSA?'Learn about medicines':'Conheça os medicamentos')}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{isUSA ? 'Open a topic to learn more. This list does not recommend buying or using a product.' : 'Abra um assunto para entender melhor. Esta lista não recomenda comprar ou usar um produto.'}</p></div>
+    <Accordion type="single" collapsible className="space-y-2">{section==='conditions' ? conditions.map(item=><AccordionItem value={item.condition} key={item.condition} className="border border-primary/15 rounded-xl px-4 bg-card"><AccordionTrigger className="text-left hover:no-underline">{item.condition}</AccordionTrigger><AccordionContent className="space-y-4 text-sm leading-6"><p>{item.symptoms}</p><div><h4 className="font-semibold mb-1">{isUSA?'Discuss with your pediatrician':'Converse com o pediatra'}</h4><p className="text-muted-foreground">{item.treatment}</p></div><div className="border-l-2 border-primary pl-3"><h4 className="font-semibold">{isUSA?'When to seek care':'Quando procurar atendimento'}</h4><p className="text-muted-foreground">{item.when}</p></div><p className="text-xs text-muted-foreground">{isUSA?'Symptoms can have different causes. Do not use this list for self-diagnosis.':'Sintomas podem ter diferentes causas. Não use esta lista para fazer um diagnóstico.'}</p></AccordionContent></AccordionItem>) : filtered.map(med=><AccordionItem value={med.name} key={med.name} className="border border-primary/15 rounded-xl px-4 bg-card"><AccordionTrigger className="text-left hover:no-underline gap-3"><span className="flex gap-3 items-center"><Pill className="w-4 h-4 text-primary shrink-0" />{med.name}</span></AccordionTrigger><AccordionContent className="space-y-4 text-sm leading-6"><div><h4 className="font-semibold">{isUSA?'Common use':'Uso conhecido'}</h4><p className="text-muted-foreground">{med.use}</p></div><div className="rounded-lg bg-primary/5 border border-primary/15 p-3"><h4 className="font-semibold">{isUSA?'Before using':'Antes de usar'}</h4><p className="text-muted-foreground">{med.warning}</p><p className="mt-2 text-muted-foreground">{med.dosage}</p></div><p className="text-muted-foreground">{isUSA?'Check the exact active ingredient and concentration. Avoid duplicate ingredients in different products.':'Confira o princípio ativo e a concentração exatos. Evite repetir o mesmo princípio ativo em produtos diferentes.'}</p><a className="inline-flex items-center gap-2 text-primary underline underline-offset-4" href={BULAS} target="_blank" rel="noopener noreferrer">{isUSA?'Official medicine leaflets · Brazil':'Consultar bula oficial · Anvisa'}<ArrowUpRight className="w-4 h-4" /></a></AccordionContent></AccordionItem>)}</Accordion>
+    {(section==='conditions'?conditions.length:filtered.length)===0 && <p role="status" className="text-sm text-muted-foreground p-4 text-center">{isUSA?'No topics found. Try a different term.':'Nenhum assunto encontrado. Tente outro termo.'}</p>}
+    <Card className="border-primary/20"><CardContent className="p-5 space-y-3"><h3 className="flex gap-2 items-center font-semibold"><ClipboardList className="w-5 h-5 text-primary" />{isUSA?'Take these questions to your appointment':'Leve estas perguntas à consulta'}</h3><ul className="space-y-3 text-sm text-muted-foreground leading-6 list-disc pl-5">{(isUSA?['Is a medicine really needed for this symptom?','Which exact product and concentration should I use?','What dose, interval and duration did you prescribe?','What warning signs require returning for care?','Does breastfeeding or another medicine change this advice?']:['Esse sintoma realmente precisa de medicamento?','Qual produto e concentração exatos devo usar?','Qual dose, intervalo e duração foram prescritos?','Quais sinais exigem retornar ao atendimento?','A amamentação ou outro medicamento muda essa orientação?']).map(q=><li key={q}>{q}</li>)}</ul></CardContent></Card>
+    <footer className="border-t border-primary/15 pt-4 text-xs leading-6 text-muted-foreground"><p className="font-semibold text-foreground">{isUSA?'Reference sources':'Fontes para consulta'}</p><div className="flex flex-wrap gap-x-4 gap-y-1"><a className="underline" href={BULAS} target="_blank" rel="noopener noreferrer">Anvisa · Bulário</a><a className="underline" href="https://www.gov.br/anvisa/pt-br/assuntos/agrotoxicos/disque-intoxicacao" target="_blank" rel="noopener noreferrer">Anvisa · Disque-Intoxicação</a><a className="underline" href="https://www.healthychildren.org/english/health-issues/conditions/fever/pages/when-to-call-the-pediatrician.aspx" target="_blank" rel="noopener noreferrer">AAP · Febre</a><a className="underline" href="https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/A-Parents-Guide-to-Safe-Sleep.aspx" target="_blank" rel="noopener noreferrer">AAP · Sono seguro</a></div><p className="mt-3">{isUSA?'Opening image generated by AI. Illustrative scene, not a real patient or endorsement.':'Imagem de abertura gerada por IA. Cena ilustrativa, não representa pacientes reais ou endosso profissional.'}</p></footer>
+  </section>;
+}

@@ -38,3 +38,9 @@
 - [ ] Explain the four practical solutions with current screenshots; preserve brand colors, account access and trial rules.
 - [ ] Create the user-selected short opening video, with still fallback and reduced-motion support.
 - [ ] Verify mobile/desktop presentation, account modes and unchanged trial entry.
+
+## Medication guide and baby 3D
+- [ ] Organize the educational medicine guide with source links, no automatic dosing, search and emergency contacts.
+- [ ] Improve the interactive baby illustration, with reduced-motion controls and explicit illustrative limits.
+- [ ] Verify mobile layout, category/search navigation and 3D controls.
+- [ ] Photorealistic, clinically validated fetal model: requires an appropriately licensed specialist model and clinical review; do not present procedural artwork as validated anatomy.

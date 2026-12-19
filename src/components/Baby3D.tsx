@@ -1,420 +1,88 @@
-import {useRef, useMemo} from'react';
-import {Canvas, useFrame} from'@react-three/fiber';
-import {OrbitControls, Sphere, MeshDistortMaterial, Float, Environment, MeshWobbleMaterial} from'@react-three/drei';
-import * as THREE from'three';
+import { Component, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { OrbitControls, Line } from '@react-three/drei';
+import { RotateCcw, Pause, Play, Move, Info } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useCountry } from '@/contexts/CountryContext';
+import * as THREE from 'three';
 
-interface Baby3DProps {
- week: number;
-}
-
-// Embrião (semanas 4-9)
-const Embryo = ({week}: {week: number}) => {
- const groupRef = useRef<THREE.Group>(null);
- const scale = 0.4 + (week - 4) * 0.08;
- 
- useFrame((state) => {
- if (groupRef.current) {
- groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.3;
- groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.8) * 0.1;
-}
-});
-
- return (
- <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
- <group ref={groupRef}>
- {/* Corpo principal do embrião */}
- <Sphere args={[scale, 32, 32]}>
- <MeshDistortMaterial
- color="#ffb4c2"attach="material"distort={0.4}
- speed={3}
- roughness={0.3}
- metalness={0.1}
- />
- </Sphere>
- {/* Cabeça começando a se formar */}
- <Sphere args={[scale * 0.6, 24, 24]} position={[0, scale * 0.8, 0]}>
- <MeshDistortMaterial
- color="#ffc4d0"distort={0.3}
- speed={2}
- roughness={0.3}
- />
- </Sphere>
- </group>
- </Float>
-);
+type Vec3 = [number, number, number];
+type Palette = { skin: string; lip: string; background: string; primary: string };
+const readPalette = (): Palette => {
+  const css = getComputedStyle(document.documentElement);
+  const color = (token: string) => `hsl(${css.getPropertyValue(token).trim()})`;
+  return {skin:color('--fetal-skin'), lip:color('--fetal-detail'), background:color('--background'), primary:color('--primary')};
 };
 
-// Feto inicial (semanas 10-19)
-const EarlyFetus = ({week}: {week: number}) => {
- const groupRef = useRef<THREE.Group>(null);
- const bodyScale = 0.35 + (week - 10) * 0.04;
- const headScale = bodyScale * 1.1;
- 
- useFrame((state) => {
- if (groupRef.current) {
- groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.4) * 0.2;
- groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.6) * 0.08;
+// Original procedural artwork, not a scan or a clinically validated anatomy model.
+function FetalArtwork({ week, palette }: {week: number; palette: Palette}) {
+  const skin = useMemo(() => new THREE.MeshPhysicalMaterial({color:palette.skin, roughness:0.62, metalness:0, clearcoat:0.08, clearcoatRoughness:0.8}), [palette.skin]);
+  const detail = useMemo(() => new THREE.MeshStandardMaterial({color:palette.lip, roughness:0.8}), [palette.lip]);
+  useEffect(()=>()=>{skin.dispose();detail.dispose();},[skin,detail]);
+  const t = Math.max(0, Math.min(1,(week-10)/30));
+  const head = 0.53 - t*0.07;
+  const full = week >= 10;
+  const scale = week < 10 ? 0.58+(week-4)*0.055 : 0.8+t*0.2;
+  const oval = (key: string, pos: Vec3, sizes: Vec3, mat: THREE.Material=skin, rotation: Vec3=[0,0,0]) => <mesh key={key} position={pos} scale={sizes} rotation={rotation} material={mat}><sphereGeometry args={[1,48,32]} /></mesh>;
+  const limb = (key: string, start: Vec3, end: Vec3, radius: number) => {
+    const a=new THREE.Vector3(...start), b=new THREE.Vector3(...end), delta=b.clone().sub(a);
+    const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());
+    return <mesh key={key} position={a.clone().add(b).multiplyScalar(0.5)} quaternion={q} material={skin}><capsuleGeometry args={[radius, Math.max(0.01,delta.length()-radius*1.5),8,24]} /></mesh>;
+  };
+  return <group scale={scale} rotation={[0,-0.22,-0.12]} position={[0,0.12,0]}>
+    {oval('cranium',[0,0.85,0],[head,head*1.12,head*0.95])}
+    {oval('jaw',[0,0.63,0.23],[head*0.78,head*0.7,head*0.68])}
+    {oval('neck',[0,0.38,0],[0.19,0.24,0.18])}
+    {oval('chest',[0,0.02,0],[0.35+t*0.04,0.54,0.29])}
+    {oval('abdomen',[0,-0.24,0.1],[0.36+t*0.05,0.42,0.33])}
+    {oval('pelvis',[0,-0.5,0.04],[0.32,0.26,0.28])}
+    {full && <>
+      {[-1,1].map(side=><group key={side}>
+        {oval(`cheek${side}`,[side*0.22,0.68,0.35],[0.18,0.15,0.14])}
+        {oval(`eyelid${side}`,[side*0.19,0.86,0.425],[0.115,0.045,0.028])}
+        <Line points={[[side*0.10,0.855,0.444],[side*0.19,0.84,0.457],[side*0.28,0.854,0.426]]} color={palette.lip} lineWidth={1.4} />
+        {oval(`ear${side}`,[side*head*0.91,0.82,0.04],[0.07,0.13,0.08])}
+        {oval(`earInner${side}`,[side*head*0.97,0.82,0.08],[0.025,0.075,0.035],detail)}
+        {limb(`upperArm${side}`,[side*0.3,0.22,0],[side*0.51,-0.1,0.17],0.105+t*0.025)}
+        {limb(`forearm${side}`,[side*0.51,-0.1,0.17],[side*0.26,0.37,0.4],0.085+t*0.018)}
+        {oval(`palm${side}`,[side*0.25,0.4,0.43],[0.095,0.12,0.045],skin,[0,0,side*0.2])}
+        {[0,1,2,3].map(i=>limb(`finger${side}-${i}`,[side*(0.19+i*0.035),0.44,0.445],[side*(0.185+i*0.036),0.54-(i===3?0.025:0),0.46],0.017))}
+        {limb(`thumb${side}`,[side*0.16,0.38,0.45],[side*0.12,0.44,0.47],0.024)}
+        {limb(`thigh${side}`,[side*0.2,-0.45,0.05],[side*0.43,-0.67,0.58],0.155+t*0.015)}
+        {limb(`shin${side}`,[side*0.43,-0.67,0.58],[side*0.26,-1.03,0.22],0.11)}
+        {oval(`foot${side}`,[side*0.24,-1.04,0.35],[0.10,0.075,0.21],skin,[0,side*0.18,0])}
+        {[0,1,2,3,4].map(i=>oval(`toe${side}-${i}`,[side*(0.16+i*0.036),-1.035,0.52-i*0.012],[0.025-i*0.002,0.03,0.045]))}
+      </group>)}
+      {oval('noseBridge',[0,0.8,0.44],[0.065,0.095,0.06])}
+      {oval('noseTip',[0,0.745,0.485],[0.075,0.047,0.055])}
+      {oval('upperLip',[0,0.635,0.431],[0.102,0.025,0.028],detail)}
+      {oval('lowerLip',[0,0.602,0.43],[0.09,0.025,0.027],detail)}
+      {oval('chin',[0,0.535,0.36],[0.14,0.08,0.09])}
+      <Line points={[[0,-0.22,0.44],[0.22,-0.3,0.55],[0.39,-0.45,0.46],[0.55,-0.32,0.28],[0.65,-0.12,0]]} color={palette.skin} lineWidth={9} />
+    </>}
+    {!full && <>{oval('embryoTail',[0.12,-0.59,0.02],[0.2,0.3,0.18],skin,[0,0,-0.6])}{oval('armBud',[-0.29,0,0.15],[0.13,0.16,0.12])}</>}
+  </group>;
 }
-});
-
- return (
- <Float speed={1.5} rotationIntensity={0.3} floatIntensity={0.4}>
- <group ref={groupRef}>
- {/* Cabeça */}
- <Sphere args={[headScale, 32, 32]} position={[0, bodyScale * 1.3, 0]}>
- <MeshDistortMaterial
- color="#ffccd5"distort={0.15}
- speed={2}
- roughness={0.4}
- metalness={0.05}
- />
- </Sphere>
- 
- {/* Olhos fechados */}
- <mesh position={[-headScale * 0.3, bodyScale * 1.4, headScale * 0.7]}>
- <sphereGeometry args={[headScale * 0.12, 16, 16]} />
- <meshStandardMaterial color="#e8a0b0"/>
- </mesh>
- <mesh position={[headScale * 0.3, bodyScale * 1.4, headScale * 0.7]}>
- <sphereGeometry args={[headScale * 0.12, 16, 16]} />
- <meshStandardMaterial color="#e8a0b0"/>
- </mesh>
- 
- {/* Corpo */}
- <mesh position={[0, 0, 0]}>
- <capsuleGeometry args={[bodyScale * 0.6, bodyScale * 0.8, 16, 32]} />
- <MeshDistortMaterial
- color="#ffccd5"distort={0.1}
- speed={1.5}
- roughness={0.4}
- />
- </mesh>
- 
- {/* Braços */}
- <mesh position={[-bodyScale * 1.1, bodyScale * 0.4, 0]} rotation={[0, 0, 0.5]}>
- <capsuleGeometry args={[bodyScale * 0.15, bodyScale * 0.5, 8, 16]} />
- <meshStandardMaterial color="#ffd4dc"roughness={0.5} />
- </mesh>
- <mesh position={[bodyScale * 1.1, bodyScale * 0.4, 0]} rotation={[0, 0, -0.5]}>
- <capsuleGeometry args={[bodyScale * 0.15, bodyScale * 0.5, 8, 16]} />
- <meshStandardMaterial color="#ffd4dc"roughness={0.5} />
- </mesh>
- 
- {/* Pernas */}
- <mesh position={[-bodyScale * 0.4, -bodyScale * 0.9, 0]} rotation={[0.3, 0, 0.2]}>
- <capsuleGeometry args={[bodyScale * 0.18, bodyScale * 0.55, 8, 16]} />
- <meshStandardMaterial color="#ffd4dc"roughness={0.5} />
- </mesh>
- <mesh position={[bodyScale * 0.4, -bodyScale * 0.9, 0]} rotation={[0.3, 0, -0.2]}>
- <capsuleGeometry args={[bodyScale * 0.18, bodyScale * 0.55, 8, 16]} />
- <meshStandardMaterial color="#ffd4dc"roughness={0.5} />
- </mesh>
- </group>
- </Float>
-);
-};
-
-// Bebê desenvolvido (semanas 20+)
-const DevelopedBaby = ({week}: {week: number}) => {
- const groupRef = useRef<THREE.Group>(null);
- const bodyScale = 0.45 + (week - 20) * 0.012;
- const headScale = bodyScale * 0.85;
- 
- useFrame((state) => {
- if (groupRef.current) {
- groupRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.3) * 0.15;
- groupRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.5) * 0.05;
+class SceneBoundary extends Component<{children:ReactNode; fallback:ReactNode},{failed:boolean}> {
+  state={failed:false};
+  static getDerivedStateFromError(){return {failed:true};}
+  render(){return this.state.failed?this.props.fallback:this.props.children;}
 }
-});
-
- return (
- <Float speed={1} rotationIntensity={0.2} floatIntensity={0.3}>
- <group ref={groupRef}>
- {/* Cabeça */}
- <Sphere args={[headScale, 32, 32]} position={[0, bodyScale * 1.6, 0]}>
- <MeshWobbleMaterial
- color="#ffe0e6"factor={0.1}
- speed={1}
- roughness={0.4}
- />
- </Sphere>
- 
- {/* Olhos fechados */}
- <mesh position={[-headScale * 0.35, bodyScale * 1.65, headScale * 0.75]}>
- <sphereGeometry args={[headScale * 0.1, 16, 16]} />
- <meshStandardMaterial color="#dda0b0"/>
- </mesh>
- <mesh position={[headScale * 0.35, bodyScale * 1.65, headScale * 0.75]}>
- <sphereGeometry args={[headScale * 0.1, 16, 16]} />
- <meshStandardMaterial color="#dda0b0"/>
- </mesh>
- 
- {/* Nariz */}
- <mesh position={[0, bodyScale * 1.5, headScale * 0.85]}>
- <sphereGeometry args={[headScale * 0.08, 12, 12]} />
- <meshStandardMaterial color="#ffd0d8"/>
- </mesh>
- 
- {/* Boca */}
- <mesh position={[0, bodyScale * 1.35, headScale * 0.8]}>
- <torusGeometry args={[headScale * 0.12, headScale * 0.03, 8, 16, Math.PI]} />
- <meshStandardMaterial color="#e8a0b0"/>
- </mesh>
- 
- {/* Orelhas */}
- <mesh position={[-headScale * 0.9, bodyScale * 1.6, 0]}>
- <sphereGeometry args={[headScale * 0.15, 12, 12]} />
- <meshStandardMaterial color="#ffd4dc"/>
- </mesh>
- <mesh position={[headScale * 0.9, bodyScale * 1.6, 0]}>
- <sphereGeometry args={[headScale * 0.15, 12, 12]} />
- <meshStandardMaterial color="#ffd4dc"/>
- </mesh>
- 
- {/* Corpo */}
- <mesh position={[0, 0, 0]}>
- <capsuleGeometry args={[bodyScale * 0.7, bodyScale * 1.4, 16, 32]} />
- <MeshWobbleMaterial
- color="#ffe0e6"factor={0.05}
- speed={1}
- roughness={0.4}
- />
- </mesh>
- 
- {/* Barriga */}
- <Sphere args={[bodyScale * 0.55, 24, 24]} position={[0, -bodyScale * 0.1, bodyScale * 0.3]}>
- <meshStandardMaterial color="#ffe8ec"roughness={0.5} />
- </Sphere>
- 
- {/* Braços dobrados */}
- <mesh position={[-bodyScale * 1.2, bodyScale * 0.5, bodyScale * 0.4]} rotation={[0.8, 0, 0.6]}>
- <capsuleGeometry args={[bodyScale * 0.18, bodyScale * 0.7, 8, 16]} />
- <meshStandardMaterial color="#ffe4ea"roughness={0.5} />
- </mesh>
- <mesh position={[bodyScale * 1.2, bodyScale * 0.5, bodyScale * 0.4]} rotation={[0.8, 0, -0.6]}>
- <capsuleGeometry args={[bodyScale * 0.18, bodyScale * 0.7, 8, 16]} />
- <meshStandardMaterial color="#ffe4ea"roughness={0.5} />
- </mesh>
- 
- {/* Mãos */}
- <Sphere args={[bodyScale * 0.12, 12, 12]} position={[-bodyScale * 0.8, bodyScale * 0.9, bodyScale * 0.7]}>
- <meshStandardMaterial color="#ffd8e0"/>
- </Sphere>
- <Sphere args={[bodyScale * 0.12, 12, 12]} position={[bodyScale * 0.8, bodyScale * 0.9, bodyScale * 0.7]}>
- <meshStandardMaterial color="#ffd8e0"/>
- </Sphere>
- 
- {/* Pernas dobradas */}
- <mesh position={[-bodyScale * 0.5, -bodyScale * 1.3, bodyScale * 0.5]} rotation={[1.3, 0, 0.4]}>
- <capsuleGeometry args={[bodyScale * 0.22, bodyScale * 0.9, 8, 16]} />
- <meshStandardMaterial color="#ffe4ea"roughness={0.5} />
- </mesh>
- <mesh position={[bodyScale * 0.5, -bodyScale * 1.3, bodyScale * 0.5]} rotation={[1.3, 0, -0.4]}>
- <capsuleGeometry args={[bodyScale * 0.22, bodyScale * 0.9, 8, 16]} />
- <meshStandardMaterial color="#ffe4ea"roughness={0.5} />
- </mesh>
- 
- {/* Pés */}
- <Sphere args={[bodyScale * 0.14, 12, 12]} position={[-bodyScale * 0.3, -bodyScale * 1.8, bodyScale * 0.9]}>
- <meshStandardMaterial color="#ffd8e0"/>
- </Sphere>
- <Sphere args={[bodyScale * 0.14, 12, 12]} position={[bodyScale * 0.3, -bodyScale * 1.8, bodyScale * 0.9]}>
- <meshStandardMaterial color="#ffd8e0"/>
- </Sphere>
- 
- {/* Cordão umbilical */}
- <mesh position={[0, -bodyScale * 0.4, bodyScale * 0.9]}>
- <torusGeometry args={[bodyScale * 0.35, bodyScale * 0.08, 8, 32, Math.PI * 1.5]} />
- <meshStandardMaterial color="#e879a9"roughness={0.6} />
- </mesh>
- </group>
- </Float>
-);
-};
-
-// Saco amniótico com efeito brilhante
-const AmnioticSac = ({week}: {week: number}) => {
- const meshRef = useRef<THREE.Mesh>(null);
- const scale = 1.8 + (week / 40) * 0.6;
- 
- useFrame((state) => {
- if (meshRef.current) {
- const material = meshRef.current.material as THREE.MeshStandardMaterial;
- material.opacity = 0.12 + Math.sin(state.clock.elapsedTime * 0.8) * 0.04;
+export default function Baby3D({week}:{week:number}) {
+  const {isUSA}=useCountry();
+  const [palette,setPalette]=useState<Palette|null>(null);
+  const [rotate,setRotate]=useState(false);
+  const [reset,setReset]=useState(0);
+  const [reduced,setReduced]=useState(false);
+  useEffect(()=>{setPalette(readPalette());const media=matchMedia('(prefers-reduced-motion: reduce)');const change=()=>setReduced(media.matches);change();media.addEventListener('change',change);return()=>media.removeEventListener('change',change);},[]);
+  const fallback=<div role="status" className="flex h-full items-center justify-center p-8 text-center text-sm text-muted-foreground">{isUSA?'3D is not available on this device. Week information remains available below.':'O 3D não está disponível neste aparelho. As informações da semana continuam disponíveis abaixo.'}</div>;
+  return <section className="rounded-2xl border border-primary/20 overflow-hidden bg-card" aria-label={isUSA?'Interactive baby illustration':'Ilustração interativa do bebê'}>
+    <div className="px-4 py-3 flex items-center justify-between border-b border-primary/15"><span className="text-sm font-semibold">{isUSA?'Baby · 3D illustration':'Bebê · Ilustração 3D'}</span><span className="text-xs text-primary">{week} {isUSA?'weeks':'semanas'}</span></div>
+    <div className="relative h-80 sm:h-96" data-testid="baby-3d-stage">
+      {palette && <SceneBoundary fallback={fallback}><Canvas key={reset} camera={{position:[0,0.1,4.6],fov:42}} dpr={[1,1.5]} gl={{antialias:true,alpha:false}} frameloop={rotate&&!reduced?'always':'demand'} fallback={fallback}><color attach="background" args={[palette.background]} /><ambientLight intensity={1.2} /><directionalLight position={[3,4,5]} intensity={3} /><directionalLight position={[-4,1,2]} intensity={1.2} /><pointLight position={[0,1,-3]} color={palette.primary} intensity={2} /><FetalArtwork week={week} palette={palette} /><OrbitControls enablePan={false} minDistance={3} maxDistance={6} target={[0,0.1,0]} autoRotate={rotate&&!reduced} autoRotateSpeed={0.45} /></Canvas></SceneBoundary>}
+      <p className="absolute bottom-3 inset-x-3 pointer-events-none flex gap-2 justify-center text-xs text-muted-foreground"><Move className="w-3.5 h-3.5" />{isUSA?'Drag to rotate · Pinch to zoom':'Arraste para girar · Use dois dedos para ampliar'}</p>
+    </div>
+    <div className="flex gap-2 p-3 border-t border-primary/15"><Button variant="outline" size="sm" onClick={()=>setReset(n=>n+1)}><RotateCcw className="w-4 h-4 mr-2" />{isUSA?'Reset view':'Restaurar posição'}</Button><Button variant="ghost" size="sm" disabled={reduced} aria-pressed={rotate&&!reduced} onClick={()=>setRotate(v=>!v)}>{rotate&&!reduced?<Pause className="w-4 h-4 mr-2" />:<Play className="w-4 h-4 mr-2" />}{isUSA?'Auto rotation':'Rotação automática'}</Button></div>
+    <p className="flex gap-2 px-4 pb-4 text-xs leading-5 text-muted-foreground"><Info className="w-4 h-4 shrink-0 mt-0.5" />{isUSA?'Artistic illustration of stages, not an ultrasound, a prediction of your baby’s appearance or a medical assessment.':'Representação artística das fases. Não é ultrassom, previsão da aparência do seu bebê ou avaliação médica.'}</p>
+  </section>;
 }
-});
-
- return (
- <Sphere ref={meshRef} args={[scale, 64, 64]}>
- <meshStandardMaterial
- color="#ff2d8a"transparent
- opacity={0.15}
- roughness={0.1}
- metalness={0.4}
- side={THREE.BackSide}
- />
- </Sphere>
-);
-};
-
-// Parede do útero com gradiente
-const UterusWall = () => {
- const meshRef = useRef<THREE.Mesh>(null);
- 
- useFrame((state) => {
- if (meshRef.current) {
- const material = meshRef.current.material as THREE.MeshStandardMaterial;
- material.opacity = 0.2 + Math.sin(state.clock.elapsedTime * 0.4) * 0.05;
-}
-});
-
- return (
- <Sphere ref={meshRef} args={[2.8, 64, 64]}>
- <meshStandardMaterial
- color="#ff2d8a"transparent
- opacity={0.25}
- roughness={0.2}
- metalness={0.3}
- side={THREE.BackSide}
- />
- </Sphere>
-);
-};
-
-// Partículas flutuantes no líquido amniótico
-const Particles = () => {
- const particlesRef = useRef<THREE.Points>(null);
- 
- const particles = useMemo(() => {
- const positions = new Float32Array(150 * 3);
- for (let i = 0; i < 150; i++) {
- const theta = Math.random() * Math.PI * 2;
- const phi = Math.acos(2 * Math.random() - 1);
- const r = 0.8 + Math.random() * 1.5;
- positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
- positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
- positions[i * 3 + 2] = r * Math.cos(phi);
-}
- return positions;
-}, []);
- 
- useFrame((state) => {
- if (particlesRef.current) {
- particlesRef.current.rotation.y = state.clock.elapsedTime * 0.03;
- particlesRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.2) * 0.1;
-}
-});
-
- return (
- <points ref={particlesRef}>
- <bufferGeometry>
- <bufferAttribute
- attach="attributes-position"count={150}
- array={particles}
- itemSize={3}
- />
- </bufferGeometry>
- <pointsMaterial
- size={0.04}
- color="#ffd6e7"transparent
- opacity={0.7}
- sizeAttenuation
- />
- </points>
-);
-};
-
-// Cena principal
-const Scene = ({week}: {week: number}) => {
- return (
- <>
- {/* Iluminação */}
- <ambientLight intensity={0.6} color="#ffffff"/>
- <pointLight position={[10, 10, 10]} intensity={1.2} color="#ff2d8a"/>
- <pointLight position={[-10, -10, -10]} intensity={0.8} color="#ff2d8a"/>
- <pointLight position={[0, 10, 0]} intensity={0.6} color="#ff7cb3"/>
- <spotLight
- position={[0, 5, 8]}
- angle={0.6}
- penumbra={1}
- intensity={1.5}
- color="#ffffff"castShadow
- />
- 
- {/* Elementos da cena */}
- <UterusWall />
- <AmnioticSac week={week} />
- <Particles />
- 
- {/* Bebê baseado na semana */}
- {week < 10? (
- <Embryo week={week} />
-): week < 20? (
- <EarlyFetus week={week} />
-): (
- <DevelopedBaby week={week} />
-)}
- 
- {/* Controles */}
- <OrbitControls
- enableZoom={true}
- enablePan={false}
- minDistance={2.5}
- maxDistance={5}
- autoRotate
- autoRotateSpeed={0.8}
- />
- <Environment preset="sunset"/>
- </>
-);
-};
-
-export const Baby3D = ({week}: Baby3DProps) => {
- return (
- <div 
- className="relative w-full h-80 rounded-2xl overflow-hidden border-2 border-primary/50 shadow-2xl"style={{
- background:'linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--primary)/0.15) 30%, hsl(var(--primary)/0.25) 60%, #140008 100%)',
- boxShadow:'0 25px 50px -12px rgba(168, 85, 247, 0.4), inset 0 0 80px rgba(236, 72, 153, 0.1)'}}
- >
- <Canvas
- camera={{position: [0, 0, 4], fov: 50}}
- gl={{alpha: false, antialias: true}}
- dpr={[1, 2]}
- >
- <color attach="background"args={['#080008']} />
- <fog attach="fog"args={['#080008', 5, 15]} />
- <Scene week={week} />
- </Canvas>
- 
- {/* Overlay com gradiente */}
- <div 
- className="absolute inset-0 pointer-events-none rounded-2xl"style={{
- background:'radial-gradient(circle at 50% 50%, transparent 40%, rgba(88, 28, 135, 0.3) 100%)'}}
- />
- 
- {/* Brilho nas bordas */}
- <div className="absolute inset-0 pointer-events-none rounded-2xl ring-1 ring-inset ring-primary/30"/>
- 
- {/* Indicador de semana */}
- <div 
- className="absolute bottom-4 left-1/2 -translate-x-1/2 text-foreground px-6 py-2 rounded-full text-sm font-bold"style={{
- background:'linear-gradient(90deg, #ff2d8a 0%, #ff7cb3 100%)',
- boxShadow:'0 10px 30px -5px rgba(168, 85, 247, 0.5)'}}
- >
- {week} semanas 
- </div>
- 
- {/* Dica de interação */}
- <div className="absolute top-3 right-3 text-foreground/70 text-xs bg-secondary/60 px-3 py-1.5 rounded-full backdrop-blur-sm">
- Toque para girar
- </div>
- 
- {/* Decoração */}
- <div className="absolute top-3 left-3 text-foreground/70 text-xs bg-primary/60 px-3 py-1.5 rounded-full backdrop-blur-sm">
- Bebê 3D
- </div>
- </div>
-);
-};
-
-export default Baby3D;
