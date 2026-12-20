@@ -44,3 +44,8 @@
 - [ ] Improve the interactive baby illustration, with reduced-motion controls and explicit illustrative limits.
 - [ ] Verify mobile layout, category/search navigation and 3D controls.
 - [ ] Photorealistic, clinically validated fetal model: requires an appropriately licensed specialist model and clinical review; do not present procedural artwork as validated anatomy.
+
+## Baby 3D visual refinement
+- [x] Replace intersecting body shapes with a continuous sculpted surface, skin texture and softer lighting; preserve the brand palette.
+- [x] Verify the scene, rotation, reset and reduced-motion controls in mobile and desktop Chromium.
+- [ ] Achieve a genuinely photorealistic human baby: requires an appropriately licensed detailed 3D model; the current original sculpture remains an artistic illustration, not validated anatomy.
