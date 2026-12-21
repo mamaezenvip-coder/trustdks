@@ -1,4 +1,4 @@
-import {useState, useEffect, Suspense, lazy} from'react';
+import {useState, useEffect} from'react';
 import {Button} from'@/components/ui/button';
 import {Card} from'@/components/ui/card';
 import {ScrollArea} from'@/components/ui/scroll-area';
@@ -6,7 +6,7 @@ import {Accordion, AccordionContent, AccordionItem, AccordionTrigger} from'@/com
 import {Calendar, Baby, Heart, ArrowLeft, ArrowRight, TrendingUp, Info, Loader2, Stethoscope, AlertTriangle, Apple, Activity} from'lucide-react';
 import {useCountry} from'@/contexts/CountryContext';
 
-const Baby3D = lazy(() => import('./Baby3D'));
+import PrenatalVision from './PrenatalVision';
 
 interface PregnancyData {
  lastPeriodDate: string;
@@ -642,18 +642,9 @@ export const PregnancyTracker = () => {
  </Button>
  </Card>
 
- {/* Ilustração 3D do bebê */}
+ {/* Visão artística por fases e 3D opcional */}
  <Card className="p-4 border-2 border-primary/30 shadow-xl shadow-primary/20 bg-gradient-to-br from-primary/12 to-primary/5">
- <Suspense fallback={
- <div className="w-full h-72 flex items-center justify-center rounded-2xl bg-card">
- <div className="flex flex-col items-center gap-2">
- <Loader2 className="w-8 h-8 animate-spin text-primary"/>
- <span className="text-muted-foreground text-sm">{isPT?'Carregando 3D...':'Loading 3D...'}</span>
- </div>
- </div>
-}>
- <Baby3D week={currentWeek} />
- </Suspense>
+ <PrenatalVision week={currentWeek} />
  
  {/* Navegação entre semanas */}
  <div className="flex items-center justify-between mt-4">

@@ -49,3 +49,8 @@
 - [x] Replace intersecting body shapes with a continuous sculpted surface, skin texture and softer lighting; preserve the brand palette.
 - [x] Verify the scene, rotation, reset and reduced-motion controls in mobile and desktop Chromium.
 - [ ] Achieve a genuinely photorealistic human baby: requires an appropriately licensed detailed 3D model; the current original sculpture remains an artistic illustration, not validated anatomy.
+
+## Prenatal visual phases
+- [ ] Generate and inspect amber 2K artwork for ovulation, fertilization, implantation, embryo and fetal development.
+- [ ] Add phase navigation and enlarged view to pregnancy, preserving dates, week controls and optional 3D.
+- [ ] Test phase boundaries, mobile/desktop imagery and controls.
