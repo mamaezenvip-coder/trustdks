@@ -51,6 +51,6 @@
 - [ ] Achieve a genuinely photorealistic human baby: requires an appropriately licensed detailed 3D model; the current original sculpture remains an artistic illustration, not validated anatomy.
 
 ## Prenatal visual phases
-- [ ] Generate and inspect amber 2K artwork for ovulation, fertilization, implantation, embryo and fetal development.
-- [ ] Add phase navigation and enlarged view to pregnancy, preserving dates, week controls and optional 3D.
-- [ ] Test phase boundaries, mobile/desktop imagery and controls.
+- [x] Generate and inspect amber 2K artwork for ovulation, fertilization, implantation, embryo and fetal development (artistic, not clinically validated).
+- [x] Add phase navigation and enlarged view to pregnancy, preserving dates, week controls and optional 3D.
+- [x] Test phase boundaries, all six loaded images, enlargement, return-to-week and optional 3D at 390px and 1280px.
