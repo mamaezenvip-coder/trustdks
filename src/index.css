@@ -184,3 +184,14 @@ All colors MUST be HSL.
   .healthtech .pix-generation-scan { animation: none; }
 }
 @keyframes roadflow { from { background-position: 0 0; } to { background-position: 0 20px; } }
+
+@layer utilities {
+  .prenatal-art-motion { animation: prenatal-drift 8s ease-in-out infinite alternate; }
+}
+@keyframes prenatal-drift {
+  from { transform: scale(1) translateY(0); }
+  to { transform: scale(1.035) translateY(-0.4%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prenatal-art-motion { animation: none; }
+}
