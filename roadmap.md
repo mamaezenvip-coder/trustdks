@@ -1,4 +1,8 @@
 # Internal experience improvements
+## Portuguese explainer video
+- [ ] Render the approved 30-second vertical explainer using existing app captures, black/pink identity and subtle perspective effects; captions only, silent.
+- [ ] Inspect every scene and verify MP4 dimensions, duration and format; deliver the file without changing or publishing the app.
+
 ## Payment checkout
 - [x] Collect customer contact before generating the Pix QR, animate generation and remove recipient details from checkout.
 - [x] Update Pix merchant city to São Luís and verify contact, QR, copy and attachment on mobile and desktop (no real payment submitted).
