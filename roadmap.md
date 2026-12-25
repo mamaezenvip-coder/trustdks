@@ -1,7 +1,7 @@
 # Internal experience improvements
 ## Portuguese explainer video
-- [ ] Render the approved 30-second vertical explainer using existing app captures, black/pink identity and subtle perspective effects; captions only, silent.
-- [ ] Inspect every scene and verify MP4 dimensions, duration and format; deliver the file without changing or publishing the app.
+- [x] Render the approved 30-second vertical explainer using existing app captures, black/pink identity and subtle perspective effects; captions only, silent.
+- [x] Inspect frames from every scene and verify 1080×1920, 30 seconds, H.264 and no audio; deliver the MP4 without changing or publishing the app. Playback inside Instagram/on a physical phone remains user-operated.
 
 ## Payment checkout
 - [x] Collect customer contact before generating the Pix QR, animate generation and remove recipient details from checkout.
